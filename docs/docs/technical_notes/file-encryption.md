@@ -54,6 +54,12 @@ description: "How vault encryption works: Argon2id key derivation and per-file X
 - The implementation uses Argon2id via libsodium's `crypto_pwhash` (the code uses the interactive ops/mem limits) and XChaCha20-Poly1305 AEAD for authenticated encryption.
 - The Master Key lives only in process memory while unlocked and is cleared on lock/quit/vault switch.
 
+**What is and isn't encrypted**
+
+- Encrypted: note contents, attachments (`_assets/`), task files (`_tasks/`), shrink-save `.bak` copies (they copy the already-encrypted bytes), and note-history snapshots.
+- Not encrypted: **file and folder names**, so the names of notes and the vault's folder structure are visible to anyone with access to the files. Don't put sensitive information in note titles.
+- Index caches: for unencrypted vaults, Phosphor keeps `.phosphor/graph.json` (link graph) and `.phosphor/tasks.json` (inline task index) for faster startup. For encrypted vaults these are never written or read (see `src/main/indexCache.ts`); the index lives only in memory while the vault is unlocked. Copies left by earlier versions are deleted when an encrypted vault is opened, and when encryption is turned on.
+
 **Practical notes for users**
 
 - If you forget the vault password, there is no way to recover the Master Key — encrypted files are not recoverable without it.
