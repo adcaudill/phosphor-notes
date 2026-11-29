@@ -151,11 +151,25 @@ export function calculateTopWords(
   doc: string,
   topN: number = 5
 ): { word: string; count: number }[] {
-  const content = extractContent(doc).toLowerCase();
-  const words = content
-    .split(/\s+/)
-    .map((word) => word.replace(/[^\w']/g, '')) // Remove punctuation
-    .filter((word) => word.length > 0); // Filter out empty strings
+  // A wiki-link contributes the page name a reader thinks of, not its folder
+  // path: [[Folder/Page]] -> Page, [[Page#Heading]] -> Page, [[Page|Text]] -> Text.
+  // (Only for top words; other stats keep extractContent's handling.)
+  const withLinkNames = doc.replace(
+    /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,
+    (_m, target: string, alias?: string) => {
+      if (alias) return alias;
+      const page = target.split('#')[0];
+      return page.slice(page.lastIndexOf('/') + 1) || target;
+    }
+  );
+  const content = extractContent(withLinkNames).toLowerCase();
+  // Words are runs of letters/digits (any script), optionally joined by an
+  // apostrophe (don't, o'clock). Punctuation such as `/` separates words rather
+  // than being deleted, so "people/ada" is two words, not "peopleada". Bare
+  // numbers aren't interesting as "top words", so they're skipped.
+  const words = (content.match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu) ?? [])
+    .map((word) => word.replace(/’/g, "'"))
+    .filter((word) => !/^\p{N}+$/u.test(word));
 
   const filteredWords = removeStopwords(words);
 
