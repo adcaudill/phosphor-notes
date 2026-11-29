@@ -89,4 +89,6 @@ jobs:
       # Full installers are still built on pushes to main.
       - name: Package app (${{ matrix.platform }})
         shell: bash
-        run: npx electron-builder --${{ matrix.platform }} --publish never ${{ github.event_name == 'pull_request' && '--dir' || '' }}
+        # No signing certificate here, so macOS builds are ad-hoc signed (same as
+        # `npm run build:mac:unsigned`); signed + notarized builds come from release.yml.
+        run: npx electron-builder --${{ matrix.platform }} --publish never ${{ github.event_name == 'pull_request' && '--dir' || '' }} ${{ matrix.platform == 'mac' && '-c.mac.identity=- -c.mac.hardenedRuntime=false -c.mac.notarize=false' || '' }}
