@@ -65,7 +65,7 @@ linux:
       arch: [x64, arm64]
     - target: deb
       arch: [x64, arm64]
-  maintainer: adamcaudill.com
+  maintainer: Adam Caudill <adam@adamcaudill.com>
   category: Office
   synopsis: A minimal, secure, and focused knowledge studio.
 appImage:
