@@ -62,15 +62,21 @@
 
   /* ---------- Palette preview (home) ---------- */
 
+  // Fixed allowlist: the image URL never comes from page/DOM text.
+  var PALETTES = {
+    dark: { src: '/images/app/editor-dark.webp', name: 'Snow' },
+    'dark-amber': { src: '/images/app/editor-dark-amber.webp', name: 'Amber' },
+    'dark-green': { src: '/images/app/editor-dark-green.webp', name: 'Green' }
+  };
   var paletteImg = document.querySelector('[data-palette-img]');
   if (paletteImg) {
-    var base = paletteImg.getAttribute('src').replace(/editor-dark\.webp.*$/, '');
-    var names = { dark: 'Snow', 'dark-amber': 'Amber', 'dark-green': 'Green' };
     document.querySelectorAll('[data-palette]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var key = btn.getAttribute('data-palette');
-        paletteImg.src = base + 'editor-' + key + '.webp';
-        paletteImg.alt = 'Phosphor Notes in the ' + names[key] + ' palette';
+        if (!Object.prototype.hasOwnProperty.call(PALETTES, key)) return;
+        var palette = PALETTES[key];
+        paletteImg.src = palette.src;
+        paletteImg.alt = 'Phosphor Notes in the ' + palette.name + ' palette';
         document.querySelectorAll('[data-palette]').forEach(function (b) {
           b.setAttribute('aria-selected', String(b === btn));
         });
