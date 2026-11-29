@@ -15,6 +15,8 @@ files:
 asarUnpack:
   - resources/**
 npmRebuild: false # sodium-native ships N-API prebuilds for every target below
+# ...for 15 platforms (~24 MB, incl. Android/iOS); keep only the one each build needs.
+afterPack: ./scripts/trim-native-prebuilds.mts
 
 mac:
   category: public.app-category.productivity
