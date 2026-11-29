@@ -71,6 +71,9 @@ nsis:
   shortcutName: ${productName}
   uninstallDisplayName: ${productName}
   createDesktopShortcut: always
+  # One installer per architecture only. By default electron-builder also builds
+  # a combined x64+arm64 installer (~2x the size) when several archs are listed.
+  buildUniversalInstaller: false
 
 linux:
   executableName: phosphor-notes
