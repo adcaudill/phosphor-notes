@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import 'material-symbols';
+// Only the outlined style is used; the package's index.css would also bundle
+// the rounded and sharp fonts (~8.6 MB).
+import 'material-symbols/outlined.css';
 import { Editor, type EditorHandle } from './components/Editor';
 import EditorHeader from './components/EditorHeader';
 import { Sidebar } from './components/Sidebar';

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import 'material-symbols';
+import 'material-symbols/outlined.css';
 import '../styles/Sidebar.css';
 
 interface SidebarProps {
