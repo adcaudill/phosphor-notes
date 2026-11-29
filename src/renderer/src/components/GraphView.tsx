@@ -9,6 +9,16 @@ import '../styles/GraphView.css';
 /**
  * Parse hex color to RGB
  */
+/** Node size grows with link count: 6px for an unlinked note, up to 46px for the most-linked. */
+const NODE_BASE_RADIUS = 6;
+const NODE_MAX_RADIUS_INCREASE = 40;
+/** Space between a node's edge and its label. */
+const LABEL_GAP = 4;
+
+function nodeRadius(degree: number | undefined, maxDegree: number): number {
+  return NODE_BASE_RADIUS + ((degree || 0) / Math.max(maxDegree, 1)) * NODE_MAX_RADIUS_INCREASE;
+}
+
 function parseHexToRgb(hex: string): { r: number; g: number; b: number } | null {
   const h = hex.replace('#', '').trim();
   if (h.length === 3) {
@@ -285,6 +295,7 @@ export const GraphView: React.FC<GraphViewProps> = ({ graph, onFileSelect }) => 
     const cssPrimaryRgb = getVar('--color-primary-rgb', '').replace(/\s+/g, '');
     const cssTextPrimary = getVar('--color-text-primary', '#94a3b8');
     const cssTextSecondary = getVar('--color-text-secondary', '#cbd5e1');
+    const cssBackground = getVar('--color-background', '#1f1f1f');
     const bodyStyle = getComputedStyle(document.body);
     const cssFontFamily =
       bodyStyle.fontFamily || '"Inter", "SF Pro Text", -apple-system, system-ui, sans-serif';
@@ -362,10 +373,7 @@ export const GraphView: React.FC<GraphViewProps> = ({ graph, onFileSelect }) => 
         colorNodes.forEach((node) => {
           if (node.x === undefined || node.y === undefined) return;
 
-          const baseRadius = 6;
-          const maxRadiusIncrease = 40;
-          const scaledRadius =
-            baseRadius + ((node.degree || 0) / Math.max(maxDegree, 1)) * maxRadiusIncrease;
+          const scaledRadius = nodeRadius(node.degree, maxDegree);
 
           ctx.moveTo(node.x + scaledRadius, node.y);
           ctx.arc(node.x, node.y, scaledRadius, 0, Math.PI * 2);
@@ -379,13 +387,22 @@ export const GraphView: React.FC<GraphViewProps> = ({ graph, onFileSelect }) => 
       if (transform.k > 0.7) {
         ctx.fillStyle = cssTextPrimary;
         ctx.font = `${cssFontSize} ${cssFontFamily}`;
+        ctx.textBaseline = 'middle';
+        // A halo in the background colour keeps labels readable where edges cross them
+        ctx.strokeStyle = cssBackground;
+        ctx.lineWidth = 3;
+        ctx.lineJoin = 'round';
 
         nodes.forEach((node) => {
           if (node.x === undefined || node.y === undefined) return;
           if (node.x < minX || node.x > maxX || node.y < minY || node.y > maxY) return;
 
           const label = node.id.replace(/\.[^/.]+$/, '');
-          ctx.fillText(label, node.x + 10, node.y + 4);
+          // Start the label just past the node's edge; nodes vary in size, so a
+          // fixed offset put the start of the text under larger nodes.
+          const labelX = node.x + nodeRadius(node.degree, maxDegree) + LABEL_GAP;
+          ctx.strokeText(label, labelX, node.y);
+          ctx.fillText(label, labelX, node.y);
         });
       }
 
@@ -409,13 +426,8 @@ export const GraphView: React.FC<GraphViewProps> = ({ graph, onFileSelect }) => 
       .force(
         'collide',
         forceCollide<GraphNode>()
-          .radius((d) => {
-            const baseRadius = 6;
-            const maxRadiusIncrease = 40;
-            const calculatedRadius =
-              baseRadius + ((d.degree || 0) / Math.max(maxDegree, 1)) * maxRadiusIncrease + 8;
-            return calculatedRadius * 3; // multiplied to give more space & avoid overlap
-          })
+          // multiplied to give more space & avoid overlap
+          .radius((d) => (nodeRadius(d.degree, maxDegree) + 8) * 3)
           .strength(0.8)
       )
       .force('center', forceCenter(width / 2, height / 2))
@@ -472,12 +484,9 @@ export const GraphView: React.FC<GraphViewProps> = ({ graph, onFileSelect }) => 
 
     const findNodeAt = (x: number, y: number): GraphNode | undefined => {
       const hitRadius = 10;
-      const baseRadius = 6;
-      const maxRadiusIncrease = 40;
       return nodes.find((node) => {
         if (node.x === undefined || node.y === undefined) return false;
-        const scaledRadius =
-          baseRadius + ((node.degree || 0) / Math.max(maxDegree, 1)) * maxRadiusIncrease;
+        const scaledRadius = nodeRadius(node.degree, maxDegree);
         const dx = x - node.x;
         const dy = y - node.y;
         return Math.sqrt(dx * dx + dy * dy) <= scaledRadius + hitRadius;

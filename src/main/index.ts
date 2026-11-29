@@ -241,19 +241,12 @@ function createWindow(settings?: UserSettings): BrowserWindow {
       template.push({ type: 'separator' });
     }
 
-    // Look Up, Translate and Synonyms (macOS)
+    // Look Up (macOS)
     if (process.platform === 'darwin' && params.selectionText) {
       template.push({
         label: `Look Up "${params.selectionText}"`,
         click: () => {
           mainWindow.webContents.showDefinitionForSelection();
-        }
-      });
-
-      template.push({
-        label: `Translate "${params.selectionText}"`,
-        click: () => {
-          mainWindow.webContents.send('translate:word', params.selectionText);
         }
       });
 
