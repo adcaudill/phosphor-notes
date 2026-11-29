@@ -190,17 +190,21 @@ function AppContent(): React.JSX.Element {
   // Apply color palette and theme to the document
   useEffect(() => {
     const html = document.documentElement;
+    const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
-    // Determine the effective theme (resolve 'system' to actual light/dark)
-    let effectiveTheme = settings.theme;
-    if (settings.theme === 'system') {
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      effectiveTheme = prefersDark ? 'dark' : 'light';
-    }
+    // Resolve 'system' to the OS's current light/dark mode
+    const apply = (): void => {
+      const effectiveTheme =
+        settings.theme === 'system' ? (darkQuery.matches ? 'dark' : 'light') : settings.theme;
+      html.setAttribute('data-color-palette', settings.colorPalette);
+      html.setAttribute('data-theme-mode', effectiveTheme);
+    };
+    apply();
 
-    // Apply color palette and theme mode attributes
-    html.setAttribute('data-color-palette', settings.colorPalette);
-    html.setAttribute('data-theme-mode', effectiveTheme);
+    // In 'system' mode, follow the OS when it switches while the app is open.
+    if (settings.theme !== 'system') return;
+    darkQuery.addEventListener('change', apply);
+    return () => darkQuery.removeEventListener('change', apply);
   }, [settings.theme, settings.colorPalette]);
 
   // Apply the editor font size and line height (read by .cm-content in main.css)
