@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import 'material-symbols';
+import 'material-symbols/outlined.css';
 import { calculateReadingStats, formatReadTime, formatWordCount } from '../utils/readingStats';
 
 export type Status = { type: string; message: string } | null;

@@ -1,5 +1,5 @@
 import React, { useReducer, useEffect, useRef, useState } from 'react';
-import 'material-symbols';
+import 'material-symbols/outlined.css';
 import { extractFrontmatter } from '../utils/frontmatterUtils';
 
 interface FrontmatterModalProps {

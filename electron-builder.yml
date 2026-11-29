@@ -12,6 +12,11 @@ files:
   - out/**/*
   - resources/**/*
   - '!**/*.map'
+# The UI is English-only; keep just Electron's English locale packs ("en"
+# keeps en.lproj on macOS and en-US/en-GB .pak on Windows/Linux) instead of
+# all ~55 (~9 MB).
+electronLanguages:
+  - en
 asarUnpack:
   - resources/**
 npmRebuild: false # sodium-native ships N-API prebuilds for every target below
