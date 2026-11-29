@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import Holidays from 'date-holidays';
 import { useSettings } from '../hooks/useSettings';
 import { McpSettingsPanel } from './McpSettingsPanel';
@@ -12,8 +12,30 @@ interface SettingsModalProps {
 export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose }) => {
   const { settings, updateSetting } = useSettings();
   const [activeTab, setActiveTab] = useState<
-    'editor' | 'appearance' | 'grammar' | 'keybindings' | 'mcp'
+    'editor' | 'appearance' | 'grammar' | 'keybindings' | 'mcp' | 'updates'
   >('editor');
+  const [appVersion, setAppVersion] = useState<string | null>(null);
+  const [checkingForUpdates, setCheckingForUpdates] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen || activeTab !== 'updates' || appVersion) return;
+    window.phosphor
+      .getVersions()
+      .then((v) => setAppVersion(v.app ?? null))
+      .catch(() => setAppVersion(null));
+  }, [isOpen, activeTab, appVersion]);
+
+  const handleCheckForUpdates = async (): Promise<void> => {
+    setCheckingForUpdates(true);
+    try {
+      // Results (up to date / available / errors) are shown as native dialogs.
+      await window.phosphor.checkForUpdates();
+    } catch (err) {
+      console.error('Update check failed:', err);
+    } finally {
+      setCheckingForUpdates(false);
+    }
+  };
 
   /**
    * Get sorted list of supported countries from the Holidays library
@@ -84,6 +106,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
               onClick={() => setActiveTab('mcp')}
             >
               AI Access
+            </button>
+            <button
+              className={`settings-tab ${activeTab === 'updates' ? 'active' : ''}`}
+              onClick={() => setActiveTab('updates')}
+            >
+              Updates
             </button>
           </div>
 
@@ -398,6 +426,43 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
             )}
 
             {activeTab === 'mcp' && <McpSettingsPanel />}
+
+            {activeTab === 'updates' && (
+              <>
+                <h2>Updates</h2>
+
+                <div className="setting-item setting-checkbox">
+                  <label htmlFor="auto-check-updates">
+                    <input
+                      id="auto-check-updates"
+                      type="checkbox"
+                      checked={settings.autoCheckForUpdates}
+                      onChange={(e) => updateSetting('autoCheckForUpdates', e.target.checked)}
+                    />
+                    Automatically check for updates
+                  </label>
+                  <p className="setting-hint">
+                    Checks GitHub Releases when Phosphor Notes starts and every few hours, and asks
+                    before downloading anything. No notes, personal data, or identifiers are sent.
+                  </p>
+                </div>
+
+                <div className="setting-item">
+                  <label>Current Version</label>
+                  <div className="setting-value-group">
+                    <span>{appVersion ?? '…'}</span>
+                    <button
+                      type="button"
+                      className="settings-btn"
+                      onClick={handleCheckForUpdates}
+                      disabled={checkingForUpdates}
+                    >
+                      {checkingForUpdates ? 'Checking…' : 'Check Now'}
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </div>

@@ -297,6 +297,7 @@ const api = {
 
   // Get app versions
   getVersions: () => ipcRenderer.invoke('app:get-versions'),
+  checkForUpdates: () => ipcRenderer.invoke('updates:check'),
   getThirdPartyNotices: () => ipcRenderer.invoke('app:get-third-party-notices'),
 
   // Trigger menu actions from UI

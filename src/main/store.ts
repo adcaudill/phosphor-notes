@@ -22,7 +22,8 @@ const defaults: UserSettings = {
   checkProfanities: false,
   checkCliches: false,
   checkIntensify: false,
-  holidayCountry: 'US'
+  holidayCountry: 'US',
+  autoCheckForUpdates: true
 };
 
 const CONFIG_DIR = path.join(app.getPath('userData'), '.phosphor');

@@ -1,5 +1,6 @@
 import { app, Menu, BrowserWindow, shell } from 'electron';
 import { openVaultFromMenu } from './menuHelpers';
+import { checkForUpdates } from './updater';
 
 export function createMenu(mainWindow: BrowserWindow | null): void {
   const template: Electron.MenuItemConstructorOptions[] = [];
@@ -14,6 +15,12 @@ export function createMenu(mainWindow: BrowserWindow | null): void {
           accelerator: 'Cmd+,',
           click: () => {
             mainWindow?.webContents.send('menu:preferences');
+          }
+        },
+        {
+          label: 'Check for Updates…',
+          click: () => {
+            void checkForUpdates(true);
           }
         },
         { type: 'separator' },
@@ -176,6 +183,17 @@ export function createMenu(mainWindow: BrowserWindow | null): void {
         }
       },
       { type: 'separator' },
+      // macOS has this in the app menu instead (platform convention).
+      ...(process.platform === 'darwin'
+        ? []
+        : [
+            {
+              label: 'Check for Updates…',
+              click: () => {
+                void checkForUpdates(true);
+              }
+            }
+          ]),
       {
         label: 'About Phosphor Notes',
         click: () => {

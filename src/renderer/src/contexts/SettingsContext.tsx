@@ -33,7 +33,8 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
           checkProfanities: true,
           checkCliches: false,
           checkIntensify: false,
-          holidayCountry: 'US'
+          holidayCountry: 'US',
+          autoCheckForUpdates: true
         });
       } finally {
         setIsLoading(false);

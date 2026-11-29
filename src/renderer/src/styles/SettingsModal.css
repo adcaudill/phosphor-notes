@@ -355,3 +355,25 @@
   white-space: nowrap;
   opacity: 1;
 }
+
+.settings-btn {
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: inherit;
+  border-radius: 4px;
+  cursor: pointer;
+  background-color: var(--color-surface, #f0f0f0);
+  color: var(--color-text-primary, #000);
+  border: 1px solid var(--color-border, #d0d0d0);
+  transition: border-color 0.2s;
+}
+
+.settings-btn:hover:not(:disabled) {
+  border-color: var(--color-primary, #0066cc);
+}
+
+.settings-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

@@ -247,6 +247,8 @@ export interface PhosphorAPI {
 
   // App Info
   getVersions: () => Promise<{ electron?: string; chrome?: string; node?: string; app?: string }>;
+  /** Runs an interactive update check; results are shown as native dialogs. */
+  checkForUpdates: () => Promise<void>;
   /** Contents of THIRD_PARTY_NOTICES.txt, or null when not built (dev). */
   getThirdPartyNotices: () => Promise<string | null>;
 
@@ -280,6 +282,11 @@ export interface UserSettings {
   checkIntensify: boolean;
   // Holiday settings
   holidayCountry: string;
+  // Updates
+  /** Check GitHub Releases for a new version on launch and every few hours. */
+  autoCheckForUpdates: boolean;
+  /** Version the user chose "Skip This Version" for; automatic checks stay quiet about it. */
+  skippedUpdateVersion?: string;
   // Optional persisted window bounds from the last session
   windowBounds?: {
     width: number;

@@ -71,7 +71,19 @@ This project would not be possible without the incredible open-source libraries 
 
 ## Download & Installation
 
-Pre-built installers will be published on the [Releases](https://github.com/adcaudill/phosphor-notes/releases) page. Until then, you can build from source (see **Development Setup** below) or package the app yourself:
+Download the installer for your platform from the [Releases](https://github.com/adcaudill/phosphor-notes/releases) page:
+
+- **macOS:** `phosphor-notes-<version>-arm64.dmg` (Apple Silicon) or `-x64.dmg` (Intel). Signed and notarized.
+- **Windows:** `phosphor-notes-<version>-setup-x64.exe` or `-setup-arm64.exe`. Not yet code-signed, so SmartScreen will warn about an unrecognized app (choose **More info → Run anyway**); see [#229](https://github.com/adcaudill/phosphor-notes/issues/229).
+- **Linux:** `.deb` or `.AppImage`, for x64 or arm64.
+
+### Updates
+
+From version 0.2.0, Phosphor Notes checks GitHub Releases for new versions when it starts and every few hours, and asks before downloading anything; once downloaded, you choose when to restart. You can also check from **Check for Updates…** in the menu, or turn automatic checks off in **Preferences → Updates**. Update checks send no notes, personal data, or per-install identifiers. Version 0.1.0 predates the updater, so update from it by downloading 0.2.0 manually.
+
+### Building installers yourself
+
+You can also build from source (see **Development Setup** below) or package the app yourself:
 
 ```bash
 npm run build:mac     # dist/*.dmg and *.zip (arm64 + x64); signs with a Developer ID cert if present
@@ -80,9 +92,6 @@ npm run build:win     # dist/*-setup-*.exe (x64 + arm64)
 npm run build:linux   # dist/*.AppImage and *.deb (x64 + arm64)
 npm run build:unpack  # unpacked app in dist/ for quick testing
 ```
-
-> [!NOTE]
-> Builds are not yet code-signed. On macOS, the first launch will be blocked by Gatekeeper; right-click the app and choose **Open**, or run `xattr -dr com.apple.quarantine "/Applications/Phosphor Notes.app"`. On Windows, SmartScreen will warn about an unrecognized app.
 
 ## Development Setup
 
