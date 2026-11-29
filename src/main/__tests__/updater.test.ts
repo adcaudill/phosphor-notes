@@ -280,6 +280,17 @@ describe('releaseNotesExcerpt', () => {
     expect(releaseNotesExcerpt(html)).toBe('Changes\n• Fix & improve sync\n• New icon');
   });
 
+  it('removes nested tag fragments completely', () => {
+    expect(releaseNotesExcerpt('a<scr<b>ipt>alert(1)</scr</b>ipt>b')).toBe('aalert(1)b');
+    expect(releaseNotesExcerpt('<<script>script>x')).toBe('x');
+    expect(releaseNotesExcerpt('x<sc<i>ript src=y>')).not.toMatch(/<script/i);
+  });
+
+  it('decodes entities once (no double decoding)', () => {
+    expect(releaseNotesExcerpt('&amp;lt;b&amp;gt;')).toBe('&lt;b&gt;');
+    expect(releaseNotesExcerpt('a &lt; b &amp;&amp; c')).toBe('a < b && c');
+  });
+
   it('handles lists of notes, empty values, and truncates', () => {
     expect(releaseNotesExcerpt(null)).toBe('');
     expect(

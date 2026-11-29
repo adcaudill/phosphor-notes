@@ -109,20 +109,41 @@ function onDownloadProgress(progress: ProgressInfo): void {
   }
 }
 
-/** Release notes arrive as HTML (GitHub) or a list; show a short plain-text excerpt. */
+const HTML_ENTITIES: Record<string, string> = {
+  nbsp: ' ',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  '#39': "'",
+  amp: '&'
+};
+
+/** Removes tags until none are left, so nested fragments like `<scr<b>ipt>` can't survive. */
+function stripTags(html: string): string {
+  let previous: string;
+  let current = html;
+  do {
+    previous = current;
+    current = current.replace(/<[^<>]*>/g, '');
+  } while (current !== previous);
+  return current;
+}
+
+/**
+ * Release notes arrive as HTML (GitHub) or a list; returns a short excerpt as
+ * PLAIN TEXT, for native dialogs only. This is not an HTML sanitizer: the
+ * result can legitimately contain `<` (from `&lt;`) and must never be
+ * inserted into a page as HTML.
+ */
 export function releaseNotesExcerpt(notes: UpdateInfo['releaseNotes'], maxLength = 600): string {
   if (!notes) return '';
   const raw = Array.isArray(notes) ? notes.map((n) => n.note ?? '').join('\n\n') : notes;
-  const text = raw
+  const withBreaks = raw
     .replace(/<\s*(br|\/p|\/li|\/h\d)\s*\/?>/gi, '\n')
-    .replace(/<li[^>]*>/gi, '• ')
-    .replace(/<[^>]+>/g, '')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&amp;/g, '&')
+    .replace(/<li\b[^<>]*>/gi, '• ');
+  const text = stripTags(withBreaks)
+    // Single pass, so an escaped entity (`&amp;lt;`) decodes to `&lt;`, not `<`.
+    .replace(/&(nbsp|lt|gt|quot|#39|amp);/g, (_m, name: string) => HTML_ENTITIES[name])
     .replace(/[ \t]+/g, ' ')
     .replace(/\n\s*\n\s*\n+/g, '\n\n')
     .trim();
