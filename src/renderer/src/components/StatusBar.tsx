@@ -31,6 +31,10 @@ export function StatusBar({
         return <span className={cls}>inventory_2</span>;
       case 'vault-opened':
         return <span className={cls}>folder_open</span>;
+      case 'update-downloading':
+        return <span className={cls}>download</span>;
+      case 'update-ready':
+        return <span className={cls}>system_update</span>;
       case 'error':
         return <span className={cls}>warning</span>;
       default:

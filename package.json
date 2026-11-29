@@ -1,6 +1,6 @@
 {
   "name": "phosphor-notes",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A minimal, secure, and focused knowledge studio for the modern thinker.",
   "main": "./out/main/index.js",
   "author": "adamcaudill.com",
@@ -30,6 +30,7 @@
     "@modelcontextprotocol/sdk": "1.32.0",
     "chokidar": "^6.0.0",
     "chrono-node": "^2.10.3",
+    "electron-updater": "^6.8.11",
     "minisearch": "^7.2.0",
     "rrule": "^2.8.1",
     "sodium-native": "^5.2.0",

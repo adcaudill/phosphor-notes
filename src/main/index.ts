@@ -1,7 +1,7 @@
 // Must stay first: pins userData before other modules read it.
 import { APP_ID } from './appIdentity';
 import { writeLogLine } from './fileLog';
-import { app, shell, BrowserWindow, protocol, ipcMain, screen, Menu, dialog } from 'electron';
+import { app, shell, BrowserWindow, protocol, screen, Menu, dialog } from 'electron';
 import { join, extname } from 'path';
 import { readFile } from 'fs/promises';
 import { electronApp, optimizer, is } from '@electron-toolkit/utils';
@@ -22,6 +22,8 @@ import { mcpController } from './mcp/controller';
 import { setupMcpIPC } from './mcp/ipcHandlers';
 import { startTaskIndex } from './taskIndex';
 import { setupTaskIPC } from './taskIpc';
+import { confirmQuit, isQuitConfirmed, rendererHasUnsavedChanges } from './quitGuard';
+import { initUpdater } from './updater';
 
 /**
  * PHOSPHOR_HEADLESS=1: run without ever showing the window or a Dock icon.
@@ -460,6 +462,13 @@ if (gotSingleInstanceLock) {
     setupTaskIPC();
     createMenu(mainWindow);
 
+    // Auto-update from GitHub Releases. Off in dev (nothing to update) and in
+    // the UI probe, which must never reach the network.
+    initUpdater({
+      getWindow: () => mainWindow,
+      enabled: app.isPackaged && !HEADLESS && process.env.PHOSPHOR_DISABLE_UPDATES !== '1'
+    });
+
     // Local MCP server: off by default, loads its own on-disk config and only
     // starts listening if previously enabled by the user in Settings.
     try {
@@ -506,32 +515,24 @@ if (gotSingleInstanceLock) {
       if (BrowserWindow.getAllWindows().length === 0) createWindow();
     });
 
-    // Handle before-quit to prompt user about unsaved changes
-    let allowQuit = false; // Flag to prevent multiple quit attempts
-    app.on('before-quit', (_event) => {
-      if (allowQuit) return; // Already confirmed, allow quit
-
-      // Ask renderer if there are unsaved changes
-      mainWindow.webContents.send('app:check-unsaved-changes');
-      _event.preventDefault(); // Prevent immediate quit
-
-      // Listen for response with a timeout
-      const timeout = setTimeout(() => {
-        allowQuit = true;
-        app.quit();
-      }, 2000); // 2 second timeout before forcing quit
-
-      // Will be set to false after user chooses action
-      ipcMain.once('app:unsaved-changes-result', (_event, hasUnsaved: boolean) => {
-        clearTimeout(timeout);
+    // Handle before-quit to prompt user about unsaved changes. Restart-to-
+    // update runs the same check itself (see updater.ts) and then confirms
+    // the quit, so this lets it straight through.
+    let quitCheckPending = false;
+    app.on('before-quit', (event) => {
+      if (isQuitConfirmed()) return;
+      event.preventDefault();
+      if (quitCheckPending) return;
+      quitCheckPending = true;
+      rendererHasUnsavedChanges(mainWindow).then((hasUnsaved) => {
+        quitCheckPending = false;
         if (hasUnsaved) {
           // Renderer will show a dialog, don't proceed
           console.debug('[App] Renderer has unsaved changes, not quitting');
-        } else {
-          // Safe to quit
-          allowQuit = true;
-          app.quit();
+          return;
         }
+        confirmQuit();
+        app.quit();
       });
     });
   });
