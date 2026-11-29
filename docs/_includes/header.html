@@ -1,12 +1,26 @@
-<header class="header">
-  <div class="header-content">
-    <div class="header-title">
-      <a href="{{ site.baseurl }}/">{{ site.title }}</a>
-    </div>
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="{{ '/' | relative_url }}">
+      <img src="{{ '/assets/img/icon-128.png' | relative_url }}" alt="" width="30" height="30">
+      <span>{{ site.title }}</span>
+    </a>
+
+    <nav class="site-nav" id="site-nav" aria-label="Main">
+      <a href="{{ '/#features' | relative_url }}">Features</a>
+      <a href="{{ '/download/' | relative_url }}" {% if page.url == '/download/' %}aria-current="page"{% endif %}>Download</a>
+      <a href="{{ '/docs/' | relative_url }}" {% if page.url contains '/docs/' %}aria-current="page"{% endif %}>Docs</a>
+      <a href="{{ '/blog/' | relative_url }}" {% if page.url contains '/blog/' %}aria-current="page"{% endif %}>Blog</a>
+    </nav>
+
     <div class="header-actions">
-      <button class="theme-toggle" title="Toggle dark/light mode">
-        <span class="material-symbols-outlined">light_mode</span>
+      <a class="icon-btn" href="{{ site.github_url }}" aria-label="Phosphor Notes on GitHub">{% include icon.html name="github" %}</a>
+      <button class="icon-btn theme-toggle" type="button" aria-label="Switch between light and dark theme">
+        {% include icon.html name="moon" class="icon-moon" %}{% include icon.html name="sun" class="icon-sun" %}
       </button>
+      <button class="icon-btn nav-toggle" type="button" aria-label="Menu" aria-controls="site-nav" aria-expanded="false">
+        {% include icon.html name="menu" %}
+      </button>
+      <a class="btn btn-primary header-cta" href="{{ '/download/' | relative_url }}">Download</a>
     </div>
   </div>
 </header>

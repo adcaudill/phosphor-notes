@@ -1,6 +1,7 @@
 ---
 title: 'Grammar & Error Checking'
 layout: page
+description: "How grammar, spelling and style checks run in a background worker."
 ---
 
 This document describes how Phosphor Notes detects and surfaces grammar, style, and writing errors to users.

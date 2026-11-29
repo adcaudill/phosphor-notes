@@ -1,0 +1,27 @@
+---
+layout: default
+title: Blog
+permalink: /blog/
+description: Updates, announcements and design notes from the Phosphor Notes project.
+---
+<section class="page-hero center">
+  <div class="container">
+    <div class="eyebrow">{% include icon.html name="book" %} Blog</div>
+    <h1>Notes from the workshop</h1>
+    <p>Updates, announcements and the thinking behind Phosphor's design. <a href="{{ '/feed.xml' | relative_url }}">Subscribe via RSS</a>.</p>
+  </div>
+</section>
+
+<div class="container">
+  <div class="post-list">
+    {%- for post in site.posts %}
+    <a class="post-row" href="{{ post.url | relative_url }}">
+      <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%B %-d, %Y" }}</time>
+      <h2>{{ post.title }}</h2>
+      <p>{{ post.excerpt | strip_html | truncatewords: 40 }}</p>
+    </a>
+    {%- else %}
+    <p>No posts yet. Check back soon.</p>
+    {%- endfor %}
+  </div>
+</div>

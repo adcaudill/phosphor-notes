@@ -1,38 +1,33 @@
 ---
 layout: default
 ---
-
-<article class="blog-post">
-  <header class="post-header">
+<article class="container article">
+  <header class="article-header">
+    <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %-d, %Y" }}</time>
+    {%- if page.author %}<span class="byline"> · {{ page.author }}</span>{% endif %}
     <h1>{{ page.title }}</h1>
-
-    <div class="post-meta" style="margin: var(--spacing-4) 0; color: var(--color-text-secondary); font-size: var(--font-size-sm);">
-      <span class="post-date">{{ page.date | date: "%B %d, %Y" }}</span>
-      {% if page.author %}
-      <span class="post-author"> • By <strong>{{ page.author }}</strong></span>
-      {% endif %}
-    </div>
   </header>
-
-  <div class="post-content" style="margin-top: var(--spacing-6);">
+  <div class="prose">
     {{ content }}
   </div>
 
-  <hr style="margin: var(--spacing-8) 0; border: none; border-top: 1px solid var(--color-border);">
-
-  <nav class="post-navigation" style="display: flex; justify-content: space-between; gap: var(--spacing-4); margin-top: var(--spacing-6);">
-    {% if page.previous %}
-    <div class="prev-post" style="flex: 1;">
-      <strong>← Previous</strong><br>
-      <a href="{{ page.previous.url }}">{{ page.previous.title }}</a>
-    </div>
-    {% endif %}
-
-    {% if page.next %}
-    <div class="next-post" style="flex: 1; text-align: right;">
-      <strong>Next →</strong><br>
-      <a href="{{ page.next.url }}">{{ page.next.title }}</a>
-    </div>
-    {% endif %}
+  {%- if page.previous or page.next %}
+  <nav class="post-nav" aria-label="More posts">
+    {%- if page.previous %}
+    <a class="prev" href="{{ page.previous.url | relative_url }}"><small>← Older</small>{{ page.previous.title }}</a>
+    {%- endif %}
+    {%- if page.next %}
+    <a class="next" href="{{ page.next.url | relative_url }}"><small>Newer →</small>{{ page.next.title }}</a>
+    {%- endif %}
   </nav>
+  {%- endif %}
+
+  <div class="cta" style="margin-top: 72px">
+    <h2>Try Phosphor Notes</h2>
+    <p>Free, open source, and your notes stay plain Markdown files on your own computer.</p>
+    <div class="hero-ctas">
+      <a class="btn btn-primary btn-lg" href="{{ '/download/' | relative_url }}">{% include icon.html name="download" %} Download</a>
+      <a class="btn btn-lg" href="{{ '/blog/' | relative_url }}">More posts</a>
+    </div>
+  </div>
 </article>

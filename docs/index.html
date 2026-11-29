@@ -1,0 +1,282 @@
+---
+layout: home
+title: Phosphor Notes
+description: A free, open-source desktop app for linked notes, a daily journal, focused writing and real task management, all kept as plain Markdown files on your own computer.
+---
+
+<section class="hero">
+  <div class="container">
+    <div class="hero-copy">
+      <a class="pill" href="{{ site.github_url }}/releases/latest" data-release-pill>
+        <span class="pill-tag" data-release-version>Free</span>
+        <span data-release-text>Open source, for macOS, Windows &amp; Linux</span>
+        {% include icon.html name="arrow-right" %}
+      </a>
+      <h1>A calm place to <span class="glow">think</span>, write, and get things done.</h1>
+      <p class="lede">
+        Phosphor Notes brings linked notes, a daily journal, distraction-free writing and a
+        real task manager together in one desktop app. Every word stays in plain Markdown
+        files on your own computer.
+      </p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary btn-lg" href="{{ '/download/' | relative_url }}" data-os-cta>
+          {% include icon.html name="download" %} <span data-os-label>Download free</span>
+        </a>
+        <a class="btn btn-lg" href="#features">See what it does</a>
+      </div>
+      <p class="hero-meta">macOS · Windows · Linux &nbsp;—&nbsp; No account, no subscription, no telemetry. <a href="{{ site.github_url }}/blob/main/LICENSE">MIT licensed</a>.</p>
+    </div>
+
+    <div class="hero-shot">
+      {% include shot.html name="editor" alt="Phosphor Notes showing a project note with wiki-links, a callout and a task list" eager=true %}
+    </div>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="container">
+    <div class="principles">
+      <div class="principle">
+        {% include icon.html name="file-text" %}
+        <h3>Just Markdown files</h3>
+        <p>Your vault is an ordinary folder of <code>.md</code> files. Open them in anything, back them up however you like.</p>
+      </div>
+      <div class="principle">
+        {% include icon.html name="wifi-off" %}
+        <h3>Local first</h3>
+        <p>No sign-up and no cloud service. Your notes live on your machine and work offline.</p>
+      </div>
+      <div class="principle">
+        {% include icon.html name="lock" %}
+        <h3>Optional encryption</h3>
+        <p>Lock a vault with a password, and note contents and attachments are encrypted on disk.</p>
+      </div>
+      <div class="principle">
+        {% include icon.html name="code" %}
+        <h3>Free &amp; open source</h3>
+        <p>MIT licensed and developed in the open on GitHub. No subscriptions, ever.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="features">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">One app, four habits</div>
+      <h2>Write, connect, plan, and reflect, without switching tools</h2>
+      <p>Phosphor sits between a quiet writing app and a connected notebook, with a task manager built in.</p>
+    </div>
+
+    <div class="showcase">
+      <div class="showcase-copy">
+        <div class="eyebrow">{% include icon.html name="pen" %} Write</div>
+        <h3>Writing that gets out of your way</h3>
+        <p>When it's time to write, Phosphor fades into the background so the sentence in front of you is the only thing that matters.</p>
+        <ul class="checklist">
+          <li><strong>Focus mode</strong> hides the sidebar and status bar and centres your text.</li>
+          <li><strong>Paragraph dimming &amp; typewriter scrolling</strong> keep your eyes on the line you're writing.</li>
+          <li><strong>Grammar, spelling &amp; style checks</strong> flag passive voice, clichés, wordiness and readability. Turn each check on or off.</li>
+          <li><strong>Predictive text</strong> learns from your own notes and suggests the next word. Press <kbd>Tab</kbd> to accept.</li>
+          <li><strong>Live word count, reading time</strong> and readability stats, plus synonyms one right-click away.</li>
+        </ul>
+      </div>
+      <div class="showcase-media">
+        {% include shot.html name="focus" alt="Focus mode with the current paragraph highlighted and others dimmed" %}
+      </div>
+    </div>
+
+    <div class="showcase reverse">
+      <div class="showcase-copy">
+        <div class="eyebrow">{% include icon.html name="link" %} Connect</div>
+        <h3>Ideas that link themselves together</h3>
+        <p>Type <code>[[</code> to link any note to another. Phosphor keeps track of who links to whom, so related thinking is always one click away.</p>
+        <ul class="checklist">
+          <li><strong>Wiki-links</strong> with autocomplete and hover previews. Use paths like <code>[[Projects/Novel]]</code> to organise into folders.</li>
+          <li><strong>Backlinks</strong> show every note that mentions the one you're reading.</li>
+          <li><strong>Rename or move a note</strong> and every link to it is updated for you.</li>
+          <li><strong>Search everything</strong> with <kbd>⌘</kbd><kbd>K</kbd>, a fast, typo-tolerant search across your whole vault.</li>
+        </ul>
+      </div>
+      <div class="showcase-media">
+        {% include shot.html name="links" alt="A note with its outline, reading statistics and backlinks in the information panel" %}
+      </div>
+    </div>
+
+    <div class="showcase">
+      <div class="showcase-copy">
+        <div class="eyebrow">{% include icon.html name="check-square" %} Plan</div>
+        <h3>A real task manager, built into your notes</h3>
+        <p>Type a task the way you'd say it, and Phosphor works out the date, repeat, priority, tags and project.</p>
+        <div class="nl-demo" aria-label="Example of natural-language task entry">
+          <div class="nl-demo-input">Pay rent <mark>on the first of each month</mark> <mark>!high</mark> <mark>#bills</mark> <mark>+Home</mark></div>
+          <div class="nl-demo-out">
+            <span class="chip">{% include icon.html name="refresh" %} Monthly on the 1st</span>
+            <span class="chip">High priority</span>
+            <span class="chip">{% include icon.html name="tag" %} bills</span>
+            <span class="chip">{% include icon.html name="folder" %} Home</span>
+          </div>
+        </div>
+        <ul class="checklist">
+          <li><strong>Today, Upcoming, Waiting and Logbook</strong> views, plus projects, tags and saved filters.</li>
+          <li><strong>Repeating tasks</strong>, checklists, notes and comments on every task.</li>
+          <li><strong>Link tasks from any note</strong> with <code>/task</code>. Each one knows where it was mentioned.</li>
+        </ul>
+      </div>
+      <div class="showcase-media">
+        {% include shot.html name="tasks" alt="The Tasks view showing upcoming tasks and a task's details with a checklist" %}
+      </div>
+    </div>
+
+    <div class="showcase reverse">
+      <div class="showcase-copy">
+        <div class="eyebrow">{% include icon.html name="calendar" %} Reflect</div>
+        <h3>A fresh page for every day</h3>
+        <p>Phosphor opens to today's note, so there's always a place to capture what's on your mind. Anything due today is waiting at the top.</p>
+        <ul class="checklist">
+          <li><strong>Freeform or outliner</strong>: write in paragraphs, or in nested bullets you can fold and rearrange.</li>
+          <li><strong>One day at a time</strong>, with previous/next and a calendar to jump anywhere.</li>
+          <li><strong>Slash commands</strong> like <code>/today</code> and <code>/friday</code> drop in date links instantly.</li>
+        </ul>
+      </div>
+      <div class="showcase-media">
+        {% include shot.html name="daily" alt="Today's daily note in outliner mode with tasks due today listed above it" %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section band">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">{% include icon.html name="graph" %} The graph</div>
+      <h2>See the shape of your thinking</h2>
+      <p>Every link you write becomes part of a living map. Zoom, pan and click straight through to any note.</p>
+    </div>
+    {% include shot.html name="graph" alt="Graph view showing notes as connected nodes" %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="container split">
+    <div>
+      <div class="eyebrow">{% include icon.html name="folder" %} Your files, your rules</div>
+      <h2 style="font-size: clamp(1.9rem, 3.6vw, 2.6rem)">No lock-in. Not now, not later.</h2>
+      <p class="lede">A Phosphor vault is a normal folder of Markdown files. Read them with any text editor, keep them in version control, or sync them however you already do.</p>
+      <ul class="checklist">
+        <li><strong>Edit outside the app</strong>: Phosphor notices changes on disk and picks them up.</li>
+        <li><strong>Safety-net backups</strong>: if a save would shrink a note by more than 10%, the previous version is kept alongside it.</li>
+        <li><strong>Vault encryption</strong> uses Argon2id and XChaCha20-Poly1305. Your password is never stored. <a href="{{ '/docs/technical_notes/file-encryption.html' | relative_url }}">How it works</a>.</li>
+        <li><strong>Coming from Logseq?</strong> The importer brings over your pages, journals, tasks and attachments.</li>
+      </ul>
+    </div>
+    <div class="terminal" aria-label="Example of a vault folder in a terminal">
+      <div class="window-bar"><span></span><span></span><span></span><em>~/Notes</em></div>
+<pre><span class="t-dim">$</span> ls
+<span class="t-acc">2026-11-29.md</span>   Ideas/   People/   Projects/
+<span class="t-dim">$</span> cat Projects/Garden\ Plan.md
+<span class="t-amb"># Garden Plan</span>
+
+Raised beds along the south fence.
+
+- Seeds from the <span class="t-acc">[[Garden/Seed Catalog]]</span>
+- Fig needs water weekly until it goes dormant
+- [ ] Order seed potatoes <span class="t-grn">#garden</span></pre>
+    </div>
+  </div>
+</section>
+
+<section class="section band">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">And a lot more</div>
+      <h2>Thoughtful details everywhere</h2>
+    </div>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <span class="feature-icon">{% include icon.html name="image" %}</span>
+        <h3>Images &amp; PDFs</h3>
+        <p>Drag or paste images and PDFs into a note. Images show inline; PDFs get a preview right in the page.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">{% include icon.html name="list" %}</span>
+        <h3>Callouts &amp; folding</h3>
+        <p>Tips, warnings and notes with <code>&gt; [!TIP]</code> callouts. Fold headings and bullets to tame long notes.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">{% include icon.html name="sparkles" %}</span>
+        <h3>Smart typing</h3>
+        <p>Curly quotes and proper dashes as you type, and web pages pasted as clean Markdown.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">{% include icon.html name="search" %}</span>
+        <h3>Find &amp; replace</h3>
+        <p>Search inside a note with case, whole-word and regular-expression options.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">{% include icon.html name="bot" %}</span>
+        <h3>Optional AI access</h3>
+        <p>Let AI apps you run, such as Claude Desktop, read your vault over MCP. Off by default, local only, read-only unless you allow more, with every change saved as a version you can restore. <a href="{{ '/docs/technical_notes/mcp-server.html' | relative_url }}">Details</a>.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">{% include icon.html name="refresh" %}</span>
+        <h3>Stays up to date</h3>
+        <p>Checks GitHub for new releases and always asks before downloading anything. You can turn it off.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container split">
+    <div>
+      <div class="eyebrow">{% include icon.html name="palette" %} Make it yours</div>
+      <h2 style="font-size: clamp(1.9rem, 3.6vw, 2.6rem)">Inspired by the glow of classic terminals</h2>
+      <p class="lede">Three colour palettes named for the phosphors of old CRT screens, each in light and dark, or following your system.</p>
+      <div class="palettes" role="tablist" aria-label="Colour palettes">
+        <button class="palette" type="button" role="tab" aria-selected="true" data-palette="dark" style="--sw:#4d9cff"><i></i>Snow</button>
+        <button class="palette" type="button" role="tab" aria-selected="false" data-palette="dark-amber" style="--sw:#ffcc00"><i></i>Amber</button>
+        <button class="palette" type="button" role="tab" aria-selected="false" data-palette="dark-green" style="--sw:#4ade80"><i></i>Green</button>
+      </div>
+    </div>
+    <div class="window palette-preview">
+      <div class="window-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+      <img src="{{ '/images/app/editor-dark.webp' | relative_url }}" data-palette-img alt="Phosphor Notes in the Snow palette" width="2000" height="1250" loading="lazy" decoding="async">
+    </div>
+  </div>
+</section>
+
+{% if site.posts.size > 0 %}
+<section class="section band">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">{% include icon.html name="book" %} From the blog</div>
+      <h2>Notes on building Phosphor</h2>
+    </div>
+    <div class="post-grid">
+      {% for post in site.posts limit: 3 %}
+      <a class="post-card" href="{{ post.url | relative_url }}">
+        <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%B %-d, %Y" }}</time>
+        <h3>{{ post.title }}</h3>
+        <p>{{ post.excerpt | strip_html | truncatewords: 28 }}</p>
+        <span class="more">Read more →</span>
+      </a>
+      {% endfor %}
+    </div>
+    <div class="section-foot"><a class="btn" href="{{ '/blog/' | relative_url }}">All posts</a></div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="container">
+    <div class="cta">
+      <h2>Give your thoughts a home</h2>
+      <p>Free for macOS, Windows and Linux. Point it at a folder and start writing. It takes about a minute.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary btn-lg" href="{{ '/download/' | relative_url }}">{% include icon.html name="download" %} Download Phosphor Notes</a>
+        <a class="btn btn-lg" href="{{ '/docs/' | relative_url }}">Read the docs</a>
+      </div>
+    </div>
+  </div>
+</section>

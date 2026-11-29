@@ -1,61 +1,65 @@
-# Phosphor Notes Documentation Site
+# phosphornotes.org
 
-A custom Jekyll site for documentation and blog posts about Phosphor Notes. Features a clean, modern design with light/dark mode support using the SNOW color palette.
+The Jekyll source for [phosphornotes.org](https://phosphornotes.org/): the home page, download page, documentation and blog. It's deployed to GitHub Pages by `.github/workflows/pages.yml` on every push to `main` that touches `docs/`.
 
-## Features
+## Running locally
 
-- **Custom Theme**: Two-column layout with sidebar navigation
-- **Light & Dark Mode**: Automatic theme switching with persistent user preference
-- **Blog Support**: Write and publish blog posts with optional author attribution
-- **Documentation**: Auto-discovered markdown files in the documentation section
-- **Material Symbols Icons**: Consistent with the Phosphor Notes app UI
-- **Responsive Design**: Works beautifully on mobile and desktop
+Jekyll 4.4 needs a modern Ruby (3.x; CI uses 3.3).
 
-## To run locally:
+```sh
+cd docs
+bundle install
+bundle exec jekyll serve   # http://localhost:4000
+```
 
-1. Install Ruby and Bundler if you don't have them already.
-2. Navigate to the `docs` directory in your terminal.
-3. Run `bundle install` to install dependencies.
-4. Run `bundle exec jekyll serve` to start the local server.
-5. Open http://localhost:4000 in your browser.
+No local Ruby? Docker works too:
 
-## Structure
+```sh
+docker run --rm -it -p 4000:4000 -v "$PWD/..:/repo" -w /repo/docs ruby:3.3 \
+  bash -c "bundle install && bundle exec jekyll serve --host 0.0.0.0"
+```
 
-- `_layouts/` - Jekyll layout templates (default, home, page, post)
-- `_includes/` - Reusable template components (header, sidebar, footer)
-- `_posts/` - Blog posts (named as `YYYY-MM-DD-title.md`)
-- `assets/` - Stylesheets and JavaScript
-- `technical_notes/` - Technical documentation about the app
-- `blog.md` - Blog archive page
+## Layout
 
-## Adding Content
+| Path | What it is |
+| --- | --- |
+| `index.html` | Home page (layout `home`) |
+| `download.html` | Download page. Links point at GitHub's latest release and are upgraded to direct installer links by `assets/js/site.js` via the GitHub API. |
+| `blog.html`, `_posts/` | Blog index and posts (`YYYY-MM-DD-title.md`) |
+| `docs/` | Documentation (layout `page`, with the sidebar). Pages directly in `docs/` are listed under "Guides"; each sub-folder becomes its own section. |
+| `_layouts/` | `default` (shell), `home`, `page` (docs), `post` |
+| `_includes/` | `head`, `header`, `footer`, `docs-nav`, `icon` (inline SVG icons), `shot` (theme-aware app screenshot) |
+| `assets/css/style.css` | All styles. Colours are CSS variables; light is the base, dark applies via `prefers-color-scheme` or `data-theme="dark"`. |
+| `assets/js/site.js` | Theme toggle, mobile menus, OS detection, latest-release lookup, palette preview |
+| `images/app/` | App screenshots, `<name>-light.webp` / `<name>-dark.webp` at 2000×1250 |
 
-### Blog Posts
+## Adding content
 
-Create a new file in `_posts/` named `YYYY-MM-DD-title.md`:
+**Blog post**: create `_posts/YYYY-MM-DD-title.md`:
 
 ```markdown
 ---
 title: Your Post Title
-date: 2026-02-16
-author: Your Name
-excerpt: "Optional excerpt shown in blog listings"
+excerpt: "One or two sentences shown on the blog index and home page."
 ---
-
-Your blog post content here...
 ```
 
-### Documentation Pages
-
-Add markdown files to the docs folder with front matter:
+**Documentation page**: add a Markdown file under `docs/` (or a sub-folder):
 
 ```markdown
 ---
 title: Page Title
 layout: page
+description: "One sentence shown under the title and on the docs index."
 ---
-
-Your documentation content here...
 ```
 
-The navigation sidebar automatically discovers and lists all documentation pages.
+Don't repeat the title as a `#` heading; the layout renders it. Add `nav_order: 1` (2, 3, …) to control sidebar order; otherwise pages sort by title.
+
+## Screenshots
+
+The screenshots are real renders of the app, made with the UI probe (`scripts/ui-probe/`) against a made-up demo vault, at a 1440×900 window and 2× scale, then converted with `cwebp -q 80 -resize 2000 0`. Keep demo content fictional, since this is a public repo. When you replace a screenshot, update both the `-light` and `-dark` versions.
+
+## Writing copy
+
+Keep claims honest. Before describing a feature on the site, check that it works in the current release.

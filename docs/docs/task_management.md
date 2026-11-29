@@ -1,9 +1,8 @@
 ---
 title: Task Management
 layout: page
+description: "Capture tasks in plain language, link them from notes, and manage them in the Tasks view."
 ---
-
-# Task Management
 
 Tasks in Phosphor are their own records, not lines of text. You write them in plain language, link them from any note, and manage them in the Tasks tab - with due dates, repeats, priorities, projects, tags, checklists, notes and comments.
 
