@@ -1,3 +1,6 @@
+// Must stay first: pins userData before other modules read it.
+import { APP_ID } from './appIdentity';
+import { writeLogLine } from './fileLog';
 import { app, shell, BrowserWindow, protocol, ipcMain, screen, Menu, dialog } from 'electron';
 import { join, extname } from 'path';
 import { readFile } from 'fs/promises';
@@ -359,6 +362,14 @@ function createWindow(settings?: UserSettings): BrowserWindow {
   // reloading the renderer instead. Any unsaved edits to the note that was
   // open are lost either way (the renderer holding them is gone), so we
   // surface that to the user rather than silently reloading underneath them.
+  // Renderer console output never reaches the main process's stdout, so copy
+  // warnings and errors into the log file (info/debug would be too noisy).
+  mainWindow.webContents.on('console-message', (event) => {
+    if (event.level !== 'warning' && event.level !== 'error') return;
+    const where = event.sourceId ? ` (${event.sourceId}:${event.lineNumber})` : '';
+    writeLogLine(`renderer:${event.level}`, `${event.message}${where}`);
+  });
+
   mainWindow.webContents.on('render-process-gone', (_event, details) => {
     if (details.reason === 'clean-exit') return;
 
@@ -415,7 +426,7 @@ app.on('second-instance', () => {
 if (gotSingleInstanceLock) {
   app.whenReady().then(async () => {
     // Set app user model id for windows
-    electronApp.setAppUserModelId('com.electron');
+    electronApp.setAppUserModelId(APP_ID);
 
     // Headless mode: no Dock icon either, so a probe run is invisible.
     if (HEADLESS && process.platform === 'darwin') app.dock?.hide();

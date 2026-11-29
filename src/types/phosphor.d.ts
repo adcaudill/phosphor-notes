@@ -247,6 +247,8 @@ export interface PhosphorAPI {
 
   // App Info
   getVersions: () => Promise<{ electron?: string; chrome?: string; node?: string; app?: string }>;
+  /** Contents of THIRD_PARTY_NOTICES.txt, or null when not built (dev). */
+  getThirdPartyNotices: () => Promise<string | null>;
 
   // Menu actions
   triggerMenuAction: (action: string) => void;

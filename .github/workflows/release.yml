@@ -1,0 +1,83 @@
+name: Release
+
+# Builds installers for every platform and uploads them to a *draft* GitHub
+# release for the pushed tag (publish.releaseType in electron-builder.yml).
+# Nothing is public until the draft is reviewed and published by hand.
+#
+#   1. Bump "version" in package.json (the tag must match it: v1.2.3 <-> 1.2.3)
+#   2. git tag v1.2.3 && git push origin v1.2.3
+
+permissions:
+  contents: read
+
+on:
+  push:
+    tags: ['v*']
+
+env:
+  ELECTRON_SKIP_BINARY_DOWNLOAD: 1
+
+jobs:
+  release:
+    name: Release on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write # create the draft release and upload assets
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            platform: mac
+          - os: ubuntu-latest
+            platform: linux
+          - os: windows-latest
+            platform: win
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Check tag matches package.json version
+        shell: bash
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match package.json version ${version}"
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+        env:
+          # macOS packaging copies Electron's license files out of the downloaded
+          # binary (electron-builder.yml, mac.extraResources), so fetch it there.
+          ELECTRON_SKIP_BINARY_DOWNLOAD: ${{ matrix.platform != 'mac' && '1' || '' }}
+
+      - name: Run tests
+        run: npm test
+
+      - name: Run build (typecheck + vite build)
+        run: npm run build
+
+      - name: Check worker bundles and license notices were emitted
+        shell: bash
+        run: |
+          test -f out/main/worker/indexer.js
+          test -f out/main/worker/importer.js
+          test -s out/THIRD_PARTY_NOTICES.txt
+
+      # Code signing: once certificates exist, add them as repository secrets
+      # and expose them here - CSC_LINK / CSC_KEY_PASSWORD (macOS Developer ID
+      # or Windows code signing cert) and APPLE_ID / APPLE_APP_SPECIFIC_PASSWORD
+      # / APPLE_TEAM_ID for notarization. See electron-builder.yml (mac section).
+      - name: Package and upload to draft release (${{ matrix.platform }})
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx electron-builder --${{ matrix.platform }} --publish always

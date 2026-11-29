@@ -168,6 +168,13 @@ export function createMenu(mainWindow: BrowserWindow | null): void {
           await shell.openExternal('https://github.com/adcaudill/phosphor-notes');
         }
       },
+      {
+        // For bug reports: the main-process log (see fileLog.ts).
+        label: 'Open Logs Folder',
+        click: async () => {
+          await shell.openPath(app.getPath('logs'));
+        }
+      },
       { type: 'separator' },
       {
         label: 'About Phosphor Notes',

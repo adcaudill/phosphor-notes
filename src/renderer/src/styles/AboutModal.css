@@ -60,17 +60,20 @@
 }
 
 .about-app-icon {
-  width: 80px;
-  height: 80px;
+  /* The icon has macOS-grid padding built in (824px tile on a 1024 canvas), so
+     96px here shows a ~77px tile. */
+  width: 96px;
+  height: 96px;
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--color-primary, #0066cc);
 }
 
-.about-app-icon svg {
+.about-app-icon img {
   width: 100%;
   height: 100%;
+  object-fit: contain;
 }
 
 /* Title and Version */
@@ -270,4 +273,67 @@
   .about-description {
     font-size: 13px;
   }
+}
+
+/* Third-party licenses view */
+.modal-content.about-modal.about-modal--licenses {
+  max-width: 760px;
+  height: 85vh;
+  overflow: hidden;
+}
+
+.about-modal--licenses .about-header {
+  justify-content: space-between;
+}
+
+.about-back {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--color-primary, #0066cc);
+  font-size: 14px;
+  font-weight: 500;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.about-back:hover {
+  background-color: var(--color-surface, #f5f5f5);
+}
+
+.about-licenses {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 24px 24px;
+  min-height: 0;
+  flex: 1;
+}
+
+.about-licenses-status {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-text-secondary, #666666);
+}
+
+.about-licenses-text {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  margin: 0;
+  padding: 12px;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--color-text-primary, #000000);
+  background-color: var(--color-surface, #f5f5f7);
+  border: 1px solid var(--color-border, #e0e0e0);
+  border-radius: 6px;
+  user-select: text;
+}
+
+button.about-link {
+  font-family: inherit;
 }

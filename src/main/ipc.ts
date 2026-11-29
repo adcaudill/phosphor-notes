@@ -1350,6 +1350,17 @@ export function setupIPC(mainWindowArg: BrowserWindow): void {
     }
   });
 
+  // Third-party license notices, generated at build time by
+  // scripts/thirdPartyNotices.ts into out/ (this bundle runs from out/main).
+  // Null in dev, where the file isn't generated.
+  ipcMain.handle('app:get-third-party-notices', async () => {
+    try {
+      return await fsp.readFile(path.join(__dirname, '..', 'THIRD_PARTY_NOTICES.txt'), 'utf-8');
+    } catch {
+      return null;
+    }
+  });
+
   // Get app versions
   ipcMain.handle('app:get-versions', async () => {
     return {
