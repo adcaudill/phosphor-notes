@@ -287,6 +287,8 @@ export interface UserSettings {
   autoCheckForUpdates: boolean;
   /** Version the user chose "Skip This Version" for; automatic checks stay quiet about it. */
   skippedUpdateVersion?: string;
+  /** View › Toggle Sidebar: whether the sidebar is collapsed. Remembered across launches. */
+  sidebarHidden?: boolean;
   // Optional persisted window bounds from the last session
   windowBounds?: {
     width: number;
