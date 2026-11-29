@@ -1,9 +1,20 @@
 import { resolve } from 'path';
 import { defineConfig } from 'electron-vite';
 import react from '@vitejs/plugin-react';
+import { thirdPartyNotices, NOTICES_FILE_NAME } from './scripts/thirdPartyNotices';
+
+// Every build that produces shipped code contributes to THIRD_PARTY_NOTICES.txt
+// (read by the About dialog via out/main -> ../THIRD_PARTY_NOTICES.txt).
+const notices = (): ReturnType<typeof thirdPartyNotices> =>
+  thirdPartyNotices({
+    rootDir: resolve('.'),
+    outFile: resolve('out', NOTICES_FILE_NAME),
+    appName: 'Phosphor Notes'
+  });
 
 export default defineConfig({
   main: {
+    plugins: [notices()],
     build: {
       rollupOptions: {
         // The worker_threads entry points are loaded by path at runtime
@@ -20,17 +31,20 @@ export default defineConfig({
       }
     }
   },
-  preload: {},
+  preload: {
+    plugins: [notices()]
+  },
   renderer: {
     resolve: {
       alias: {
         '@renderer': resolve('src/renderer/src')
       }
     },
-    plugins: [react()],
+    plugins: [react(), notices()],
     worker: {
       // Use ESM workers to avoid iife-only limitation during code splitting
-      format: 'es'
+      format: 'es',
+      plugins: () => [notices()]
     }
   }
 });

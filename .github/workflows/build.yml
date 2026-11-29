@@ -64,6 +64,10 @@ jobs:
 
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
+        env:
+          # macOS packaging copies Electron's license files out of the downloaded
+          # binary (electron-builder.yml, mac.extraResources), so fetch it there.
+          ELECTRON_SKIP_BINARY_DOWNLOAD: ${{ matrix.platform != 'mac' && '1' || '' }}
 
       - name: Run build (typecheck + vite build)
         run: npm run build
@@ -71,9 +75,12 @@ jobs:
       # The worker_threads bundles are loaded by path at runtime, so a missing
       # entry in electron.vite.config.ts only shows up in a packaged app (dev
       # falls back to transpiling src/). Fail fast if they weren't emitted.
-      - name: Check worker bundles were emitted
+      - name: Check worker bundles and license notices were emitted
         shell: bash
-        run: test -f out/main/worker/indexer.js && test -f out/main/worker/importer.js
+        run: |
+          test -f out/main/worker/indexer.js
+          test -f out/main/worker/importer.js
+          test -s out/THIRD_PARTY_NOTICES.txt
 
       # Calls electron-builder directly: `npm run build` above already produced ./out,
       # so the build:* scripts would just rebuild it (and re-typecheck, on Windows).

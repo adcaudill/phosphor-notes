@@ -54,6 +54,10 @@ jobs:
 
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
+        env:
+          # macOS packaging copies Electron's license files out of the downloaded
+          # binary (electron-builder.yml, mac.extraResources), so fetch it there.
+          ELECTRON_SKIP_BINARY_DOWNLOAD: ${{ matrix.platform != 'mac' && '1' || '' }}
 
       - name: Run tests
         run: npm test
@@ -61,9 +65,12 @@ jobs:
       - name: Run build (typecheck + vite build)
         run: npm run build
 
-      - name: Check worker bundles were emitted
+      - name: Check worker bundles and license notices were emitted
         shell: bash
-        run: test -f out/main/worker/indexer.js && test -f out/main/worker/importer.js
+        run: |
+          test -f out/main/worker/indexer.js
+          test -f out/main/worker/importer.js
+          test -s out/THIRD_PARTY_NOTICES.txt
 
       # Code signing: once certificates exist, add them as repository secrets
       # and expose them here - CSC_LINK / CSC_KEY_PASSWORD (macOS Developer ID
