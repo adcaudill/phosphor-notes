@@ -2,17 +2,21 @@ import { app, Menu, BrowserWindow, shell } from 'electron';
 import { openVaultFromMenu } from './menuHelpers';
 import { checkForUpdates } from './updater';
 
+// Accelerators use `CmdOrCtrl` (Command on macOS, Control elsewhere): Electron
+// ignores a bare `Cmd` on Windows and Linux, so those shortcuts never fired there.
+// Keep in sync with the Keybindings list in SettingsModal.tsx.
 export function createMenu(mainWindow: BrowserWindow | null): void {
+  const isMac = process.platform === 'darwin';
   const template: Electron.MenuItemConstructorOptions[] = [];
 
   // App menu (macOS only)
-  if (process.platform === 'darwin') {
+  if (isMac) {
     template.push({
       label: app.name,
       submenu: [
         {
           label: 'Preferences',
-          accelerator: 'Cmd+,',
+          accelerator: 'CmdOrCtrl+,',
           click: () => {
             mainWindow?.webContents.send('menu:preferences');
           }
@@ -40,7 +44,7 @@ export function createMenu(mainWindow: BrowserWindow | null): void {
     submenu: [
       {
         label: 'New Note',
-        accelerator: 'Cmd+N',
+        accelerator: 'CmdOrCtrl+N',
         click: () => {
           mainWindow?.webContents.send('menu:new-note');
         }
@@ -49,14 +53,14 @@ export function createMenu(mainWindow: BrowserWindow | null): void {
         // In the editor: a task at the cursor (or converts the checkbox line
         // the cursor is on). Elsewhere: the quick-capture dialog.
         label: 'New Task…',
-        accelerator: 'Cmd+Shift+T',
+        accelerator: 'CmdOrCtrl+Shift+T',
         click: () => {
           mainWindow?.webContents.send('menu:new-task');
         }
       },
       {
         label: 'Save',
-        accelerator: 'Cmd+S',
+        accelerator: 'CmdOrCtrl+S',
         click: () => {
           mainWindow?.webContents.send('menu:save');
         }
@@ -64,7 +68,7 @@ export function createMenu(mainWindow: BrowserWindow | null): void {
       { type: 'separator' },
       {
         label: 'Open Vault...',
-        accelerator: 'Cmd+O',
+        accelerator: 'CmdOrCtrl+O',
         click: () => {
           if (mainWindow) {
             openVaultFromMenu(mainWindow).catch((e) => console.error(e));
@@ -79,7 +83,7 @@ export function createMenu(mainWindow: BrowserWindow | null): void {
       },
       {
         label: 'Lock Vault',
-        accelerator: 'Cmd+L',
+        accelerator: 'CmdOrCtrl+L',
         click: () => {
           mainWindow?.webContents.send('menu:lock-vault');
         }
@@ -90,10 +94,23 @@ export function createMenu(mainWindow: BrowserWindow | null): void {
           mainWindow?.webContents.send('menu:import-logseq');
         }
       },
+      // macOS has Preferences in the app menu; elsewhere it lives here.
+      ...(isMac
+        ? []
+        : ([
+            { type: 'separator' },
+            {
+              label: 'Preferences',
+              accelerator: 'CmdOrCtrl+,',
+              click: () => {
+                mainWindow?.webContents.send('menu:preferences');
+              }
+            }
+          ] satisfies Electron.MenuItemConstructorOptions[])),
       { type: 'separator' },
       {
         label: 'Search',
-        accelerator: 'Cmd+K',
+        accelerator: 'CmdOrCtrl+K',
         click: () => {
           mainWindow?.webContents.send('menu:search');
         }
@@ -101,12 +118,12 @@ export function createMenu(mainWindow: BrowserWindow | null): void {
       { type: 'separator' },
       {
         label: 'Close Window',
-        accelerator: 'Cmd+W',
+        accelerator: 'CmdOrCtrl+W',
         role: 'close'
       },
       {
         label: 'Exit',
-        accelerator: 'Cmd+Q',
+        accelerator: 'CmdOrCtrl+Q',
         role: 'quit'
       }
     ]
@@ -120,21 +137,21 @@ export function createMenu(mainWindow: BrowserWindow | null): void {
     submenu: [
       {
         label: 'Toggle Sidebar',
-        accelerator: 'Cmd+\\',
+        accelerator: 'CmdOrCtrl+\\',
         click: () => {
           mainWindow?.webContents.send('menu:toggle-sidebar');
         }
       },
       {
         label: 'Focus Mode',
-        accelerator: 'Cmd+D',
+        accelerator: 'CmdOrCtrl+D',
         click: () => {
           mainWindow?.webContents.send('menu:focus-mode');
         }
       },
       {
         label: 'Paragraph Dimming',
-        accelerator: 'Cmd+Option+F',
+        accelerator: 'CmdOrCtrl+Alt+F',
         click: () => {
           mainWindow?.webContents.send('menu:paragraph-dimming');
         }
@@ -142,7 +159,7 @@ export function createMenu(mainWindow: BrowserWindow | null): void {
       { type: 'separator' },
       {
         label: 'Tasks View',
-        accelerator: 'Cmd+T',
+        accelerator: 'CmdOrCtrl+T',
         click: () => {
           mainWindow?.webContents.send('menu:tasks');
         }
@@ -156,7 +173,7 @@ export function createMenu(mainWindow: BrowserWindow | null): void {
       { type: 'separator' },
       {
         label: 'Toggle Developer Tools',
-        accelerator: 'Cmd+Option+I',
+        accelerator: isMac ? 'Alt+Cmd+I' : 'Ctrl+Shift+I',
         role: 'toggleDevTools'
       }
     ]
@@ -184,7 +201,7 @@ export function createMenu(mainWindow: BrowserWindow | null): void {
       },
       { type: 'separator' },
       // macOS has this in the app menu instead (platform convention).
-      ...(process.platform === 'darwin'
+      ...(isMac
         ? []
         : [
             {

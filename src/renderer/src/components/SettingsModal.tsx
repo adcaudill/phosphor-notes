@@ -402,6 +402,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
                   {[
                     { action: 'Open Settings / Preferences', keys: 'Cmd+, (mac) / Ctrl+,' },
                     { action: 'New Note', keys: 'Cmd+N / Ctrl+N' },
+                    { action: 'New Task…', keys: 'Cmd+Shift+T / Ctrl+Shift+T' },
                     { action: 'Save', keys: 'Cmd+S / Ctrl+S' },
                     { action: 'Open Vault…', keys: 'Cmd+O / Ctrl+O' },
                     { action: 'Lock Vault', keys: 'Cmd+L / Ctrl+L' },
@@ -409,9 +410,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
                     { action: 'Toggle Sidebar', keys: 'Cmd+\\ / Ctrl+\\' },
                     { action: 'Focus Mode', keys: 'Cmd+D / Ctrl+D' },
                     { action: 'Paragraph Dimming', keys: 'Cmd+Option+F / Ctrl+Alt+F' },
+                    { action: 'Tasks View', keys: 'Cmd+T / Ctrl+T' },
                     { action: 'Toggle Developer Tools', keys: 'Cmd+Option+I / Ctrl+Shift+I' },
                     { action: 'Close Window', keys: 'Cmd+W / Ctrl+W' },
-                    { action: 'Quit (mac)', keys: 'Cmd+Q' },
+                    { action: 'Quit / Exit', keys: 'Cmd+Q / Ctrl+Q' },
                     { action: 'Editor — Cycle Task Status', keys: 'Mod+Enter' },
                     { action: 'Editor — Undo', keys: 'Mod+Z' },
                     { action: 'Editor — Redo', keys: 'Mod+Shift+Z or Mod+Y' }

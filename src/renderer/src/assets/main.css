@@ -2176,7 +2176,25 @@ body {
 .sidebar {
   transition:
     transform 0.3s ease-out,
-    opacity 0.3s ease-out;
+    opacity 0.3s ease-out,
+    width 0.25s ease-out,
+    padding 0.25s ease-out;
+}
+
+/* View › Toggle Sidebar: collapse the sidebar so the content gets the full width */
+.main-layout.sidebar-hidden .sidebar {
+  width: 0;
+  padding-left: 0;
+  padding-right: 0;
+  border-right-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Leave room for the macOS traffic-light buttons the sidebar normally sits under */
+.main-layout.sidebar-hidden.platform-mac .editor-header {
+  padding-left: 84px;
 }
 
 .main-content {

@@ -73,6 +73,10 @@ const KONAMI_SEQUENCE = [
   'a'
 ];
 
+// macOS draws the window's traffic-light buttons over the top-left corner
+// (titleBarStyle 'hiddenInset'), so layouts without the sidebar must leave room.
+const IS_MAC = navigator.userAgent.includes('Mac');
+
 function AppContent(): React.JSX.Element {
   const { settings, updateSetting } = useSettings();
   const [content, setContent] = useState('');
@@ -101,6 +105,15 @@ function AppContent(): React.JSX.Element {
   const [showInformationSidebar, setShowInformationSidebar] = useState(false); // Toggle for information sidebar
   const [frontmatterModalOpen, setFrontmatterModalOpen] = useState(false); // Toggle for frontmatter modal
   const [focusMode, setFocusMode] = useState(false); // Toggle for focus/zen mode
+  // View › Toggle Sidebar (persisted). The menu listener is registered once, so
+  // it reads the current value through a ref.
+  const sidebarHidden = settings.sidebarHidden ?? false;
+  const sidebarHiddenRef = useRef(sidebarHidden);
+  const updateSettingRef = useRef(updateSetting);
+  useEffect(() => {
+    sidebarHiddenRef.current = sidebarHidden;
+    updateSettingRef.current = updateSetting;
+  });
   const [paragraphDimming, setParagraphDimming] = useState(settings.enableParagraphDimming); // Toggle for paragraph dimming
   const [titleEditMode, setTitleEditMode] = useState(false); // Toggle for editing title
   const [editingTitle, setEditingTitle] = useState(''); // The title being edited
@@ -421,13 +434,13 @@ function AppContent(): React.JSX.Element {
       }
     });
 
-    // Handle Cmd+K / Ctrl+K to open command palette, Cmd+, to open settings
+    // Handle Cmd/Ctrl+K to open command palette, Cmd/Ctrl+, to open settings
     const handleKeyDown = (e: KeyboardEvent): void => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
         setCommandPaletteOpen(true);
       }
-      if (e.metaKey && e.key === ',') {
+      if ((e.metaKey || e.ctrlKey) && e.key === ',') {
         e.preventDefault();
         setSettingsOpen(true);
       }
@@ -487,8 +500,9 @@ function AppContent(): React.JSX.Element {
     });
 
     const unsubscribeToggleSidebar = window.phosphor.onMenuEvent?.('menu:toggle-sidebar', () => {
-      // Sidebar toggle logic will be added here
-      console.log('Toggle sidebar requested');
+      const next = !sidebarHiddenRef.current;
+      sidebarHiddenRef.current = next; // a quick second press toggles back, not again
+      void updateSettingRef.current('sidebarHidden', next);
     });
 
     const unsubscribeFocusMode = window.phosphor.onMenuEvent?.('menu:focus-mode', () => {
@@ -1195,7 +1209,16 @@ function AppContent(): React.JSX.Element {
     <div className="app-container">
       {vaultName ? (
         <>
-          <div className={`main-layout ${focusMode ? 'focus-mode' : ''}`}>
+          <div
+            className={[
+              'main-layout',
+              focusMode ? 'focus-mode' : '',
+              sidebarHidden ? 'sidebar-hidden' : '',
+              IS_MAC ? 'platform-mac' : ''
+            ]
+              .filter(Boolean)
+              .join(' ')}
+          >
             <div className="content-wrap">
               <Sidebar
                 onFileSelect={handleFileSelect}

@@ -7,7 +7,7 @@ import {
   useImperativeHandle,
   useCallback
 } from 'react';
-import { EditorState } from '@codemirror/state';
+import { Compartment, EditorState } from '@codemirror/state';
 import { EditorView, keymap, KeyBinding, lineNumbers } from '@codemirror/view';
 import { foldGutter, foldKeymap } from '@codemirror/language';
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
@@ -120,6 +120,51 @@ interface TaskCaptureState {
   convert?: { from: number; to: number; indent: string; status: TaskRecordStatus };
 }
 
+/** Base editor styling; colours come from CSS variables, so it suits both themes. */
+const EDITOR_THEME = {
+  '&': { height: '100%', fontSize: '16px' },
+  '.cm-scroller': { fontFamily: 'var(--font-editor)' },
+  '.cm-content': {
+    caretColor: 'var(--editor-caret)',
+    maxWidth: '800px',
+    margin: '0 auto',
+    padding: '40px'
+  },
+  '&.cm-focused': { outline: 'none' },
+  '.cm-url-underline': {
+    textDecoration: 'underline',
+    textDecorationColor: 'var(--editor-link)',
+    textDecorationStyle: 'solid',
+    cursor: 'pointer',
+    color: 'var(--editor-link)'
+  },
+  '.cm-url-tooltip': {
+    backgroundColor: 'var(--editor-tooltip-bg)',
+    border: '1px solid var(--editor-tooltip-border)',
+    borderRadius: '4px',
+    color: 'var(--editor-tooltip-text)',
+    padding: '4px 8px',
+    fontSize: '12px',
+    fontFamily: 'var(--font-editor)',
+    whiteSpace: 'nowrap'
+  },
+  // Nesting guide lines for outliner mode
+  '.cm-nesting-guide': {
+    // Background is set inline via the decoration style attribute
+  }
+};
+
+/**
+ * Whether the app is currently in dark mode, from the `data-theme-mode`
+ * attribute App.tsx sets on <html> (falls back to the OS preference).
+ */
+function isDarkTheme(): boolean {
+  const mode = document.documentElement.getAttribute('data-theme-mode');
+  if (mode === 'dark') return true;
+  if (mode === 'light') return false;
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? true;
+}
+
 export const Editor = forwardRef<EditorHandle, EditorProps>(
   (
     {
@@ -196,6 +241,8 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
     );
     const editorRef = useRef<HTMLDivElement>(null);
     const viewRef = useRef<EditorView>(null);
+    // Holds the editor theme so a light/dark switch can be applied in place.
+    const [themeCompartment] = useState(() => new Compartment());
     const onChangeRef = useRef(onChange);
     const onLinkClickRef = useRef(onLinkClick);
     const frontmatterRef = useRef<Frontmatter | null>(null);
@@ -450,42 +497,9 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
             }
           }),
 
-          // 3. Visual Styling (Minimalist Theme)
-          EditorView.theme(
-            {
-              '&': { height: '100%', fontSize: '16px' },
-              '.cm-scroller': { fontFamily: 'var(--font-editor)' },
-              '.cm-content': {
-                caretColor: 'var(--editor-caret)',
-                maxWidth: '800px',
-                margin: '0 auto',
-                padding: '40px'
-              },
-              '&.cm-focused': { outline: 'none' },
-              '.cm-url-underline': {
-                textDecoration: 'underline',
-                textDecorationColor: 'var(--editor-link)',
-                textDecorationStyle: 'solid',
-                cursor: 'pointer',
-                color: 'var(--editor-link)'
-              },
-              '.cm-url-tooltip': {
-                backgroundColor: 'var(--editor-tooltip-bg)',
-                border: '1px solid var(--editor-tooltip-border)',
-                borderRadius: '4px',
-                color: 'var(--editor-tooltip-text)',
-                padding: '4px 8px',
-                fontSize: '12px',
-                fontFamily: 'var(--font-editor)',
-                whiteSpace: 'nowrap'
-              },
-              // Nesting guide lines for outliner mode
-              '.cm-nesting-guide': {
-                // Background is set inline via the decoration style attribute
-              }
-            },
-            { dark: true }
-          ),
+          // 3. Visual Styling (Minimalist Theme). `dark` follows the app theme
+          // (it switches CodeMirror's built-in gutter/cursor/selection colours).
+          themeCompartment.of(EditorView.theme(EDITOR_THEME, { dark: isDarkTheme() })),
           // Wiki link plugin and click handler
           wikiLinkPlugin,
           wikiLinkHoverTooltip, // Wiki link hover previews
@@ -697,6 +711,24 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
         });
       }
     }, [content, isOutlinerMode]);
+
+    // Follow the app's light/dark mode: App.tsx sets `data-theme-mode` on
+    // <html>; reconfigure the live editor's theme when it changes.
+    useEffect(() => {
+      const apply = (): void => {
+        viewRef.current?.dispatch({
+          effects: themeCompartment.reconfigure(
+            EditorView.theme(EDITOR_THEME, { dark: isDarkTheme() })
+          )
+        });
+      };
+      const observer = new MutationObserver(apply);
+      observer.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme-mode']
+      });
+      return () => observer.disconnect();
+    }, [themeCompartment]);
 
     // Listen for image viewer requests from the image widget
     useEffect(() => {
