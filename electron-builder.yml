@@ -23,24 +23,25 @@ mac:
       arch: [arm64, x64]
     - target: zip
       arch: [arm64, x64]
-  # Ad-hoc signing ("-") until a Developer ID certificate is available. It is
-  # required, not optional: applying electronFuses (below) rewrites the Electron
-  # binary, and Apple Silicon kills an app whose signature no longer matches.
-  # When a real certificate is set up: remove `identity`, set hardenedRuntime to
-  # true and `notarize` to true. (Ad-hoc + hardened runtime fails library
-  # validation when loading sodium-native's .node binary.)
-  identity: '-'
-  hardenedRuntime: false
+  # Signed with the "Developer ID Application" certificate, auto-discovered from
+  # the login keychain (locally) or CSC_LINK / CSC_KEY_PASSWORD (CI).
+  #
+  # Without a certificate, use `npm run build:mac:unsigned`, which ad-hoc signs
+  # instead. Some signature is mandatory: electronFuses (below) rewrites the
+  # Electron binary, and Apple Silicon kills an app whose signature no longer
+  # matches. Ad-hoc builds also need hardened runtime off, or library validation
+  # rejects sodium-native's .node binary.
+  hardenedRuntime: true
   entitlements: build/entitlements.mac.plist
   entitlementsInherit: build/entitlements.mac.plist
   extendInfo:
     NSDocumentsFolderUsageDescription: Phosphor Notes needs access to read and save notes in vaults stored in your Documents folder.
     NSDownloadsFolderUsageDescription: Phosphor Notes needs access to read and save notes in vaults stored in your Downloads folder.
     NSDesktopFolderUsageDescription: Phosphor Notes needs access to read and save notes in vaults stored on your Desktop.
-  # Requires an Apple Developer ID certificate (CSC_LINK / CSC_KEY_PASSWORD) and
-  # notarization credentials (APPLE_ID / APPLE_APP_SPECIFIC_PASSWORD / APPLE_TEAM_ID).
-  # Until then builds are unsigned and Gatekeeper will block them on other Macs.
-  notarize: false
+  # Notarized when credentials are present, skipped with a warning otherwise:
+  #   local: APPLE_KEYCHAIN_PROFILE=<profile from `xcrun notarytool store-credentials`>
+  #   CI:    APPLE_API_KEY (path to .p8) + APPLE_API_KEY_ID + APPLE_API_ISSUER
+  notarize: true
   # electron-builder deletes Electron's license files on macOS (Windows and Linux
   # builds keep them next to the executable), so ship them as resources. They
   # come from the Electron binary that `npm install` downloads (see
@@ -53,6 +54,10 @@ mac:
   artifactName: phosphor-notes-${version}-mac-${arch}.${ext} # zip; dmg overrides below
 dmg:
   artifactName: phosphor-notes-${version}-${arch}.${ext}
+  # Sign the disk image itself too. A signed DMG must also be notarized or
+  # Gatekeeper rejects it - scripts/notarize-dmg.mts (artifactBuildCompleted,
+  # below) does that and staples the ticket before anything is published.
+  sign: true
 
 win:
   executableName: phosphor-notes
@@ -81,6 +86,8 @@ appImage:
   artifactName: phosphor-notes-${version}-${arch}.${ext}
 deb:
   artifactName: phosphor-notes-${version}-${arch}.${ext}
+
+artifactBuildCompleted: ./scripts/notarize-dmg.mts
 
 publish:
   provider: github

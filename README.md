@@ -74,7 +74,8 @@ This project would not be possible without the incredible open-source libraries 
 Pre-built installers will be published on the [Releases](https://github.com/adcaudill/phosphor-notes/releases) page. Until then, you can build from source (see **Development Setup** below) or package the app yourself:
 
 ```bash
-npm run build:mac     # dist/*.dmg and *.zip (arm64 + x64)
+npm run build:mac     # dist/*.dmg and *.zip (arm64 + x64); signs with a Developer ID cert if present
+npm run build:mac:unsigned  # same, ad-hoc signed - for builds without an Apple certificate
 npm run build:win     # dist/*-setup-*.exe (x64 + arm64)
 npm run build:linux   # dist/*.AppImage and *.deb (x64 + arm64)
 npm run build:unpack  # unpacked app in dist/ for quick testing

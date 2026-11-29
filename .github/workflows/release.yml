@@ -6,6 +6,11 @@ name: Release
 #
 #   1. Bump "version" in package.json (the tag must match it: v1.2.3 <-> 1.2.3)
 #   2. git tag v1.2.3 && git push origin v1.2.3
+#   3. Approve the run in the Actions tab ("release" environment)
+#
+# The signing/notarization secrets are *environment* secrets on "release",
+# which requires a reviewer's approval and only accepts v* tags - so no other
+# workflow, branch, or unapproved run can read them.
 
 permissions:
   contents: read
@@ -21,6 +26,9 @@ jobs:
   release:
     name: Release on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
+    # Gates every job (one approval covers the whole run) and provides the
+    # signing secrets. See the header comment.
+    environment: release
     permissions:
       contents: write # create the draft release and upload assets
     strategy:
@@ -72,12 +80,43 @@ jobs:
           test -f out/main/worker/importer.js
           test -s out/THIRD_PARTY_NOTICES.txt
 
-      # Code signing: once certificates exist, add them as repository secrets
-      # and expose them here - CSC_LINK / CSC_KEY_PASSWORD (macOS Developer ID
-      # or Windows code signing cert) and APPLE_ID / APPLE_APP_SPECIFIC_PASSWORD
-      # / APPLE_TEAM_ID for notarization. See electron-builder.yml (mac section).
+      # macOS signing + notarization. Secrets on the "release" environment:
+      #   MAC_CERT_P12_BASE64   base64 of the exported "Developer ID Application" .p12
+      #   MAC_CERT_PASSWORD     password chosen when exporting the .p12
+      #   APPLE_API_KEY_P8      contents of the App Store Connect API key (.p8)
+      #   APPLE_API_KEY_ID      the key's ID
+      #   APPLE_API_ISSUER      the issuer ID shown above the keys list
+      # The .p8 is written to a temp file because notarytool wants a path.
+      - name: Check secrets and prepare notarization key (mac)
+        if: matrix.platform == 'mac'
+        shell: bash
+        env:
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+          # Only checked for presence here; electron-builder reads them in the next step.
+          HAS_CERT: ${{ secrets.MAC_CERT_P12_BASE64 != '' && secrets.MAC_CERT_PASSWORD != '' }}
+          HAS_KEY_IDS: ${{ secrets.APPLE_API_KEY_ID != '' && secrets.APPLE_API_ISSUER != '' }}
+        run: |
+          # electron-builder silently skips signing/notarization when credentials
+          # are missing; never publish a mac build like that.
+          if [ "$HAS_CERT" != "true" ] || [ "$HAS_KEY_IDS" != "true" ] || [ -z "$APPLE_API_KEY_P8" ]; then
+            echo "::error::macOS signing/notarization secrets are missing (see comment above this step)"
+            exit 1
+          fi
+          key_path="$RUNNER_TEMP/AuthKey.p8"
+          printf '%s' "$APPLE_API_KEY_P8" > "$key_path"
+          echo "APPLE_API_KEY=$key_path" >> "$GITHUB_ENV"
+
       - name: Package and upload to draft release (${{ matrix.platform }})
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CSC_LINK: ${{ matrix.platform == 'mac' && secrets.MAC_CERT_P12_BASE64 || '' }}
+          CSC_KEY_PASSWORD: ${{ matrix.platform == 'mac' && secrets.MAC_CERT_PASSWORD || '' }}
+          APPLE_API_KEY_ID: ${{ matrix.platform == 'mac' && secrets.APPLE_API_KEY_ID || '' }}
+          APPLE_API_ISSUER: ${{ matrix.platform == 'mac' && secrets.APPLE_API_ISSUER || '' }}
         run: npx electron-builder --${{ matrix.platform }} --publish always
+
+      - name: Remove notarization key (mac)
+        if: always() && matrix.platform == 'mac'
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/AuthKey.p8"
