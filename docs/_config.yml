@@ -1,8 +1,9 @@
 title: Phosphor Notes
-description: A minimal, secure, and focused knowledge studio for the modern thinker.
+description: A free, open-source desktop app for linked notes, journaling, focused writing and tasks. Your notes stay plain Markdown files on your own computer.
+tagline: Notes, journal, writing and tasks in plain Markdown
 
 # Site configuration
-url: https://phosphor.adamcaudill.com
+url: https://phosphornotes.org
 baseurl: ""
 
 # Footer
@@ -54,3 +55,5 @@ exclude:
   - node_modules
   - .git
   - .github
+  - README.md
+  - vendor

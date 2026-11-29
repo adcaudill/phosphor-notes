@@ -1,9 +1,8 @@
 ---
 title: Graph Engine
 layout: page
+description: "How wiki-links become a graph: link extraction, backlinks, virtual date nodes and indexing."
 ---
-
-**Graph Engine**
 
 This note explains how the application builds and reasons about the internal graph of notes (the "wiki graph"). It covers the link-extraction logic, virtual nodes (temporal hierarchy), indexing behavior in the worker thread, interactions with the main indexer, and the utility algorithms used for validation, backlinks, components and statistics.
 

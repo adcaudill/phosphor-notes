@@ -29,6 +29,11 @@ export interface ProbeOptions {
    * from). Defaults to scripts/ui-probe/fixtures/_assets.
    */
   assetsDir?: string;
+  /**
+   * Folder copied to the vault's `_tasks` (task files). Defaults to
+   * scripts/ui-probe/fixtures/_tasks.
+   */
+  tasksDir?: string;
   /** Settings merged over stable probe defaults (theme, font size, ...). */
   settings?: Record<string, unknown>;
   /** Viewport size in CSS pixels. Default 1000x700. */
@@ -471,7 +476,8 @@ export async function launchProbe(opts: ProbeOptions): Promise<Probe> {
     opts.assetsDir ?? path.join(opts.repo, 'scripts', 'ui-probe', 'fixtures', '_assets');
   if (fs.existsSync(assets)) fs.cpSync(assets, path.join(vault, '_assets'), { recursive: true });
   // Task files that fixture notes link to ([[_task:<id>|...]]).
-  const taskFiles = path.join(opts.repo, 'scripts', 'ui-probe', 'fixtures', '_tasks');
+  const taskFiles =
+    opts.tasksDir ?? path.join(opts.repo, 'scripts', 'ui-probe', 'fixtures', '_tasks');
   if (fs.existsSync(taskFiles))
     fs.cpSync(taskFiles, path.join(vault, '_tasks'), { recursive: true });
   fs.writeFileSync(

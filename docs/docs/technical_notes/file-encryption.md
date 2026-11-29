@@ -1,6 +1,7 @@
 ---
 title: 'File Encryption'
 layout: page
+description: "How vault encryption works: Argon2id key derivation and per-file XChaCha20-Poly1305 envelopes."
 ---
 
 **Overview**

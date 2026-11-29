@@ -1,9 +1,8 @@
 ---
 title: Slash Commands
 layout: page
+description: "Type / in the editor to insert dates, headings and tasks without leaving the keyboard."
 ---
-
-# Slash Commands
 
 The editor includes a quick "slash" menu that helps you insert dates, headings, and other common content using short commands.
 

@@ -1,5 +1,41 @@
-<footer class="footer">
+<footer class="site-footer">
   <div class="container">
-    {{ site.footer_content }}
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="{{ '/' | relative_url }}">
+          <img src="{{ '/assets/img/icon-128.png' | relative_url }}" alt="" width="30" height="30">
+          <span>{{ site.title }}</span>
+        </a>
+        <p>{{ site.description }}</p>
+      </div>
+      <div>
+        <h2>Product</h2>
+        <ul>
+          <li><a href="{{ '/#features' | relative_url }}">Features</a></li>
+          <li><a href="{{ '/download/' | relative_url }}">Download</a></li>
+          <li><a href="{{ site.github_url }}/releases">Release notes</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Learn</h2>
+        <ul>
+          <li><a href="{{ '/docs/' | relative_url }}">Documentation</a></li>
+          <li><a href="{{ '/blog/' | relative_url }}">Blog</a></li>
+          <li><a href="{{ '/feed.xml' | relative_url }}">RSS feed</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Project</h2>
+        <ul>
+          <li><a href="{{ site.github_url }}">Source code</a></li>
+          <li><a href="{{ site.github_url }}/issues">Report an issue</a></li>
+          <li><a href="{{ site.github_url }}/blob/main/LICENSE">MIT License</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>{{ site.footer_content }}</span>
+      <span>Free and open source.</span>
+    </div>
   </div>
 </footer>

@@ -1,0 +1,11 @@
+{%- comment -%}
+  App screenshot in a window frame, swapping light/dark with the site theme.
+  {% include shot.html name="editor" alt="..." eager=true %}
+  Images live at /images/app/<name>-light.webp and <name>-dark.webp (2000x1250).
+{%- endcomment -%}
+{%- assign loading = "lazy" -%}{%- if include.eager -%}{%- assign loading = "eager" -%}{%- endif -%}
+<div class="window">
+  <div class="window-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+  <img class="theme-light" src="{{ '/images/app/' | append: include.name | append: '-light.webp' | relative_url }}" alt="{{ include.alt }}" width="2000" height="1250" loading="{{ loading }}" decoding="async">
+  <img class="theme-dark" src="{{ '/images/app/' | append: include.name | append: '-dark.webp' | relative_url }}" alt="{{ include.alt }}" width="2000" height="1250" loading="{{ loading }}" decoding="async">
+</div>

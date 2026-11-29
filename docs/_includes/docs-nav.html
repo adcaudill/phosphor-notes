@@ -1,0 +1,57 @@
+{%- comment -%}
+  Documentation navigation. Pages directly under docs/ are "Guides"; each
+  sub-folder of docs/ becomes its own section (folder index.md first).
+  Ordered by `nav_order` front matter (pages without one sort last), then title.
+{%- endcomment -%}
+{%- assign all_docs = site.pages | where_exp: "p", "p.path contains 'docs/'" | where_exp: "p", "p.title" | sort: "title" | sort: "nav_order", "last" -%}
+<nav class="docs-nav" aria-label="Documentation">
+  <button class="docs-nav-toggle" type="button" aria-expanded="false">
+    <span>Browse documentation</span>{% include icon.html name="chevron-down" %}
+  </button>
+  <div class="docs-nav-inner">
+    <h2>Guides</h2>
+    <ul>
+      <li><a href="{{ '/docs/' | relative_url }}" {% if page.url == '/docs/' %}aria-current="page"{% endif %}>Overview</a></li>
+      {%- for d in all_docs -%}
+        {%- assign parts = d.path | split: '/' -%}
+        {%- if parts.size == 2 and d.name != 'index.md' %}
+      <li><a href="{{ d.url | relative_url }}" {% if page.url == d.url %}aria-current="page"{% endif %}>{{ d.nav_title | default: d.title }}</a></li>
+        {%- endif -%}
+      {%- endfor %}
+    </ul>
+
+    {%- assign folders = "" -%}
+    {%- for d in all_docs -%}
+      {%- assign parts = d.path | split: '/' -%}
+      {%- if parts.size > 2 -%}
+        {%- unless folders contains parts[1] -%}
+          {%- assign folders = folders | append: parts[1] | append: "|" -%}
+        {%- endunless -%}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- assign folder_list = folders | split: "|" | sort -%}
+    {%- for folder in folder_list %}
+    <h2>{{ folder | replace: '_', ' ' | capitalize }}</h2>
+    <ul>
+      {%- for d in all_docs -%}
+        {%- assign parts = d.path | split: '/' -%}
+        {%- if parts.size > 2 and parts[1] == folder and d.name == 'index.md' %}
+      <li><a href="{{ d.url | relative_url }}" {% if page.url == d.url %}aria-current="page"{% endif %}>Overview</a></li>
+        {%- endif -%}
+      {%- endfor -%}
+      {%- for d in all_docs -%}
+        {%- assign parts = d.path | split: '/' -%}
+        {%- if parts.size > 2 and parts[1] == folder and d.name != 'index.md' %}
+      <li><a href="{{ d.url | relative_url }}" {% if page.url == d.url %}aria-current="page"{% endif %}>{{ d.nav_title | default: d.title }}</a></li>
+        {%- endif -%}
+      {%- endfor %}
+    </ul>
+    {%- endfor %}
+
+    <h2>More</h2>
+    <ul>
+      <li><a href="{{ '/download/' | relative_url }}">Download</a></li>
+      <li><a href="{{ site.github_url }}/issues">Ask a question or report a bug</a></li>
+    </ul>
+  </div>
+</nav>

@@ -1,19 +1,27 @@
 ---
 layout: default
 ---
-
-<article class="doc-page">
-  {% if page.title %}
-  <h1>{{ page.title }}</h1>
-  {% endif %}
-
-  {% if page.description %}
-  <p class="doc-description" style="color: var(--color-text-secondary); font-size: var(--font-size-lg); font-style: italic; margin-bottom: var(--spacing-6);">
-    {{ page.description }}
-  </p>
-  {% endif %}
-
-  <div class="doc-content">
-    {{ content }}
-  </div>
-</article>
+{%- comment -%} Documentation page: sidebar navigation + article. {%- endcomment -%}
+{%- assign crumb_parts = page.path | split: "/" -%}
+<div class="container docs-shell">
+  {% include docs-nav.html %}
+  <article class="doc">
+    <header class="doc-header">
+      <div class="crumbs">
+        <a href="{{ '/docs/' | relative_url }}">Docs</a>
+        {%- if crumb_parts.size > 2 %} / {{ crumb_parts[1] | replace: '_', ' ' | capitalize }}{% endif %}
+      </div>
+      <h1>{{ page.title }}</h1>
+      {%- if page.description %}
+      <p>{{ page.description }}</p>
+      {%- endif %}
+    </header>
+    <div class="prose">
+      {{ content }}
+    </div>
+    <footer class="doc-meta">
+      <span>{% if page.last_modified_at %}Last updated {{ page.last_modified_at | date: "%B %-d, %Y" }}{% endif %}</span>
+      <a href="{{ site.github_url }}/edit/main/docs/{{ page.path }}">Suggest an edit on GitHub</a>
+    </footer>
+  </article>
+</div>

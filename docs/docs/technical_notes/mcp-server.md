@@ -1,6 +1,7 @@
 ---
 title: 'Local MCP Server'
 layout: page
+description: "Give AI apps you run yourself controlled, local access to your vault over the Model Context Protocol."
 ---
 
 **Overview**
