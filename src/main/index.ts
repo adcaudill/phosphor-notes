@@ -1,3 +1,5 @@
+// Must stay first: pins userData before other modules read it.
+import { APP_ID } from './appIdentity';
 import { app, shell, BrowserWindow, protocol, ipcMain, screen, Menu, dialog } from 'electron';
 import { join, extname } from 'path';
 import { readFile } from 'fs/promises';
@@ -415,7 +417,7 @@ app.on('second-instance', () => {
 if (gotSingleInstanceLock) {
   app.whenReady().then(async () => {
     // Set app user model id for windows
-    electronApp.setAppUserModelId('com.electron');
+    electronApp.setAppUserModelId(APP_ID);
 
     // Headless mode: no Dock icon either, so a probe run is invisible.
     if (HEADLESS && process.platform === 'darwin') app.dock?.hide();

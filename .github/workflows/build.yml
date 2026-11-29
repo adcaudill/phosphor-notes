@@ -68,6 +68,13 @@ jobs:
       - name: Run build (typecheck + vite build)
         run: npm run build
 
+      # The worker_threads bundles are loaded by path at runtime, so a missing
+      # entry in electron.vite.config.ts only shows up in a packaged app (dev
+      # falls back to transpiling src/). Fail fast if they weren't emitted.
+      - name: Check worker bundles were emitted
+        shell: bash
+        run: test -f out/main/worker/indexer.js && test -f out/main/worker/importer.js
+
       # Calls electron-builder directly: `npm run build` above already produced ./out,
       # so the build:* scripts would just rebuild it (and re-typecheck, on Windows).
       # PRs produce an unpacked app (--dir), which exercises the packaging config
@@ -75,4 +82,4 @@ jobs:
       # Full installers are still built on pushes to main.
       - name: Package app (${{ matrix.platform }})
         shell: bash
-        run: npx electron-builder --${{ matrix.platform }} --publish never ${{ github.event_name == 'pull_request' && '--dir' || '' }} || true
+        run: npx electron-builder --${{ matrix.platform }} --publish never ${{ github.event_name == 'pull_request' && '--dir' || '' }}

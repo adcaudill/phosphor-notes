@@ -71,7 +71,17 @@ This project would not be possible without the incredible open-source libraries 
 
 ## Download & Installation
 
-Installation packages are not yet available. As this project is in early development, you will need to build from source. Follow the instructions in the **Development Setup** section below. If you are not comfortable building from source, please check back later for pre-built installers.
+Pre-built installers will be published on the [Releases](https://github.com/adcaudill/phosphor-notes/releases) page. Until then, you can build from source (see **Development Setup** below) or package the app yourself:
+
+```bash
+npm run build:mac     # dist/*.dmg and *.zip (arm64 + x64)
+npm run build:win     # dist/*-setup-*.exe (x64 + arm64)
+npm run build:linux   # dist/*.AppImage and *.deb (x64 + arm64)
+npm run build:unpack  # unpacked app in dist/ for quick testing
+```
+
+> [!NOTE]
+> Builds are not yet code-signed. On macOS, the first launch will be blocked by Gatekeeper; right-click the app and choose **Open**, or run `xattr -dr com.apple.quarantine "/Applications/Phosphor Notes.app"`. On Windows, SmartScreen will warn about an unrecognized app.
 
 ## Development Setup
 
