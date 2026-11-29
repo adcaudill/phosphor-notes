@@ -10,6 +10,7 @@ import { extractTaskRefs, type TaskRef } from '../shared/taskLinks';
 import { TASKS_DIR, isTaskFilePath } from '../shared/taskRecord';
 import { removeNoteTaskRefs, replaceAllNoteTaskRefs, setNoteTaskRefs } from './taskIndex';
 import * as vaultReader from './vaultReader';
+import { writeIndexCache } from './indexCache';
 import {
   buildSnapshotFromCounts,
   tokenizeWithCaseMeta,
@@ -390,42 +391,17 @@ async function readMarkdownFile(filePath: string): Promise<string> {
 export const TASKS_CACHE_VERSION = 1;
 
 /**
- * Persists the task index to `<vault>/.phosphor/tasks.json`, atomically
- * (tmp-write-then-rename), mirroring the graph-cache pattern used
- * throughout this file. Derived/disposable by construction - a version
- * mismatch or read failure just means the cache is treated as absent and
- * repopulated by the next full reindex, never migrated in place. Swallows
- * its own errors (fire-and-forget), same as the existing graph-persist
- * blocks this is modeled on.
+ * Persists the task index to `<vault>/.phosphor/tasks.json` (skipped for
+ * encrypted vaults - see indexCache.ts). Derived/disposable by construction -
+ * a version mismatch or read failure just means the cache is treated as
+ * absent and repopulated by the next full reindex. Fire-and-forget.
  */
 function persistTasksCache(vaultPath: string, tasks: Task[]): void {
-  (async () => {
-    try {
-      if (!vaultPath) return;
-      const cacheDir = join(vaultPath, '.phosphor');
-      await fsp.mkdir(cacheDir, { recursive: true });
-      const uniqueTmpPath = join(
-        cacheDir,
-        `tasks.json.tmp.${Date.now()}.${Math.random().toString(36).slice(2)}`
-      );
-      const outPath = join(cacheDir, 'tasks.json');
-      const payload = JSON.stringify({ version: TASKS_CACHE_VERSION, tasks });
-      await fsp.writeFile(uniqueTmpPath, payload, 'utf-8');
-      try {
-        await fsp.rename(uniqueTmpPath, outPath);
-      } catch (renameErr) {
-        try {
-          await fsp.unlink(uniqueTmpPath);
-        } catch {
-          // Silently ignore cleanup errors
-        }
-        throw renameErr;
-      }
-      safeLog('Tasks cache saved to', outPath);
-    } catch (err) {
-      safeError('Failed to persist tasks cache:', err);
-    }
-  })();
+  void writeIndexCache(
+    vaultPath,
+    'tasks.json',
+    JSON.stringify({ version: TASKS_CACHE_VERSION, tasks })
+  );
 }
 
 async function tryStartWorkerFromFile(
@@ -476,34 +452,8 @@ async function tryStartWorkerFromFile(
       } catch (err) {
         console.warn('Failed to send status to renderer:', err);
       }
-      // Persist the graph atomically into the vault
-      (async () => {
-        try {
-          if (!vaultPath) return;
-          const cacheDir = join(vaultPath, '.phosphor');
-          await fsp.mkdir(cacheDir, { recursive: true });
-          const uniqueTmpPath = join(
-            cacheDir,
-            `graph.json.tmp.${Date.now()}.${Math.random().toString(36).slice(2)}`
-          );
-          const outPath = join(cacheDir, 'graph.json');
-          await fsp.writeFile(uniqueTmpPath, JSON.stringify(graph), 'utf-8');
-          try {
-            await fsp.rename(uniqueTmpPath, outPath);
-          } catch (renameErr) {
-            // If rename fails, try to clean up the tmp file
-            try {
-              await fsp.unlink(uniqueTmpPath);
-            } catch {
-              // Silently ignore cleanup errors
-            }
-            throw renameErr;
-          }
-          safeLog('Graph cache saved to', outPath);
-        } catch (err) {
-          safeError('Failed to persist graph cache:', err);
-        }
-      })();
+      // Persist the graph (skipped for encrypted vaults)
+      void writeIndexCache(vaultPath, 'graph.json', JSON.stringify(graph));
       persistTasksCache(vaultPath, tasks);
     } else if (msg?.type === 'prediction-model') {
       const model = msg.data as PredictionModelSnapshot | null;
@@ -741,40 +691,8 @@ export async function startIndexing(vaultPath: string, mainWindow: BrowserWindow
               console.warn('Failed to send status to renderer:', err);
             }
 
-            // Persist the graph atomically into the vault
-            (async () => {
-              try {
-                if (!vaultPath) return;
-
-                const cacheDir = join(vaultPath, '.phosphor');
-
-                await fsp.mkdir(cacheDir, { recursive: true });
-
-                const uniqueTmpPath = join(
-                  cacheDir,
-                  `graph.json.tmp.${Date.now()}.${Math.random().toString(36).slice(2)}`
-                );
-
-                const outPath = join(cacheDir, 'graph.json');
-
-                await fsp.writeFile(uniqueTmpPath, JSON.stringify(graph), 'utf-8');
-                try {
-                  await fsp.rename(uniqueTmpPath, outPath);
-                } catch (renameErr) {
-                  // If rename fails, try to clean up the tmp file
-                  try {
-                    await fsp.unlink(uniqueTmpPath);
-                  } catch {
-                    // Silently ignore cleanup errors
-                  }
-                  throw renameErr;
-                }
-
-                console.log('Graph cache saved to', outPath);
-              } catch (err) {
-                console.error('Failed to persist graph cache:', err);
-              }
-            })();
+            // Persist the graph (skipped for encrypted vaults)
+            void writeIndexCache(vaultPath, 'graph.json', JSON.stringify(graph));
             persistTasksCache(vaultPath, tasks);
           } else if (msg?.type === 'prediction-model') {
             const model = msg.data as PredictionModelSnapshot | null;
@@ -1167,35 +1085,8 @@ async function updateGraphForSingleFile(
       // Silently ignore errors
     }
 
-    // Persist the updated graph atomically
-    (async () => {
-      try {
-        const cacheDir = join(vaultPath, '.phosphor');
-        await fsp.mkdir(cacheDir, { recursive: true });
-        const uniqueTmpPath = join(
-          cacheDir,
-          `graph.json.tmp.${Date.now()}.${Math.random().toString(36).slice(2)}`
-        );
-        const outPath = join(cacheDir, 'graph.json');
-        await fsp.writeFile(uniqueTmpPath, JSON.stringify(lastGraph), 'utf-8');
-        try {
-          await fsp.rename(uniqueTmpPath, outPath);
-        } catch (renameErr) {
-          // If rename fails, try to clean up the tmp file
-          try {
-            await fsp.unlink(uniqueTmpPath);
-          } catch {
-            // Silently ignore cleanup errors
-          }
-          throw renameErr;
-        }
-        safeDebug(
-          action === 'changed' ? 'Graph cache updated for changed file' : 'Graph cache updated'
-        );
-      } catch (err) {
-        safeError('Failed to persist updated graph cache:', err);
-      }
-    })();
+    // Persist the updated graph (skipped for encrypted vaults)
+    void writeIndexCache(vaultPath, 'graph.json', JSON.stringify(lastGraph));
   } catch (err) {
     safeError(`Failed to update graph for ${action} file: ${filename}`, err);
   }

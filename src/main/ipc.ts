@@ -37,6 +37,7 @@ import {
 } from './store';
 import sodium from 'sodium-native';
 import * as vaultState from './vaultState';
+import { purgeIndexCaches, readIndexCache } from './indexCache';
 import { validateAndResolvePath } from './vaultPaths';
 import { ensureParentFilesExist } from './vaultWriter';
 import { findLinkCandidates, afterNoteRenamed, afterNoteDeleted } from './noteOps';
@@ -168,6 +169,10 @@ async function createSecurityConfig(vaultPath: string, password: string): Promis
   const securityPath = getSecurityConfigPath(vaultPath);
   await fsp.mkdir(path.dirname(securityPath), { recursive: true });
   await fsp.writeFile(securityPath, JSON.stringify(config), 'utf-8');
+
+  // The plaintext index caches (note names, links, task text) must not
+  // outlive the switch to encryption.
+  await purgeIndexCaches(vaultPath);
 
   return config;
 }
@@ -422,13 +427,12 @@ export function setupIPC(mainWindowArg: BrowserWindow): void {
     return path.basename(activeVaultPath);
   });
 
-  // Return cached graph if present (read from vault .phosphor/graph.json)
+  // Return cached graph if present (vault .phosphor/graph.json; never for encrypted vaults)
   ipcMain.handle('graph:load-cache', async () => {
     if (!activeVaultPath) return null;
     try {
-      const cachePath = path.join(activeVaultPath, '.phosphor', 'graph.json');
-      const raw = await fsp.readFile(cachePath, 'utf-8');
-      return JSON.parse(raw);
+      const raw = await readIndexCache(activeVaultPath, 'graph.json');
+      return raw === null ? null : JSON.parse(raw);
     } catch {
       return null;
     }
@@ -523,8 +527,8 @@ export function setupIPC(mainWindowArg: BrowserWindow): void {
   ipcMain.handle('tasks:load-cache', async () => {
     if (!activeVaultPath) return null;
     try {
-      const cachePath = path.join(activeVaultPath, '.phosphor', 'tasks.json');
-      const raw = await fsp.readFile(cachePath, 'utf-8');
+      const raw = await readIndexCache(activeVaultPath, 'tasks.json');
+      if (raw === null) return null;
       const parsed = JSON.parse(raw) as { version?: number; tasks?: Task[] };
       if (parsed.version !== TASKS_CACHE_VERSION || !Array.isArray(parsed.tasks)) return null;
       return parsed.tasks;
@@ -1401,6 +1405,12 @@ export async function openVaultPath(vaultPath: string, mainWindow: BrowserWindow
 
   vaultState.setVaultPath(vaultPath);
 
+  // Encrypted vaults never keep plaintext index caches; remove any left by
+  // earlier versions (which wrote them regardless of encryption).
+  if (await vaultState.isEncryptionEnabled(vaultPath)) {
+    await purgeIndexCaches(vaultPath);
+  }
+
   // Initialize MRU for this vault
   try {
     await initializeMRU(vaultPath);
@@ -1442,15 +1452,14 @@ export async function openVaultPath(vaultPath: string, mainWindow: BrowserWindow
 
   // send cached graph if available
   try {
-    const cachePath = path.join(vaultPath, '.phosphor', 'graph.json');
-    try {
-      const raw = await fsp.readFile(cachePath, 'utf-8');
+    const raw = await readIndexCache(vaultPath, 'graph.json');
+    if (raw !== null) {
       const graph = JSON.parse(raw);
       // Only send if window is still valid
       if (!mainWindow.isDestroyed()) {
         mainWindow.webContents.send('phosphor:graph-update', graph);
       }
-      safeLog('Loaded cached graph from ' + cachePath);
+      safeLog('Loaded cached graph');
       // notify UI that cached graph was loaded
       if (!mainWindow.isDestroyed()) {
         mainWindow.webContents.send('phosphor:status', {
@@ -1458,9 +1467,8 @@ export async function openVaultPath(vaultPath: string, mainWindow: BrowserWindow
           message: 'Loaded cached index'
         });
       }
-    } catch {
-      // no cache — that's fine
     }
+    // (no cache, or an encrypted vault - that's fine)
   } catch (err) {
     safeError('Error checking/reading graph cache', err);
   }
