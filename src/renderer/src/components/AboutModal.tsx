@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import '../styles/AboutModal.css';
+// Same artwork as the app/Dock icon (build/icon.* are generated from it).
+import appIcon from '../../../../resources/icon.png';
 
 interface AboutModalProps {
   isOpen: boolean;
@@ -106,55 +108,7 @@ export function AboutModal({ isOpen, onClose }: AboutModalProps): React.ReactEle
             {/* Logo/Icon Area */}
             <div className="about-icon-area">
               <div className="about-app-icon">
-                <svg
-                  viewBox="0 0 64 64"
-                  width="64"
-                  height="64"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  {/* Stylized phosphor/light icon */}
-                  <circle cx="32" cy="32" r="28" stroke="currentColor" strokeWidth="2" />
-                  <circle cx="32" cy="32" r="20" fill="currentColor" opacity="0.1" />
-                  <circle cx="32" cy="32" r="14" stroke="currentColor" strokeWidth="2" />
-                  {/* Glow lines */}
-                  <line
-                    x1="32"
-                    y1="10"
-                    x2="32"
-                    y2="4"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                  />
-                  <line
-                    x1="54"
-                    y1="32"
-                    x2="60"
-                    y2="32"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                  />
-                  <line
-                    x1="32"
-                    y1="54"
-                    x2="32"
-                    y2="60"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                  />
-                  <line
-                    x1="10"
-                    y1="32"
-                    x2="4"
-                    y2="32"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                  />
-                </svg>
+                <img src={appIcon} alt="" width={96} height={96} draggable={false} />
               </div>
             </div>
 
