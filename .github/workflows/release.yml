@@ -6,6 +6,11 @@ name: Release
 #
 #   1. Bump "version" in package.json (the tag must match it: v1.2.3 <-> 1.2.3)
 #   2. git tag v1.2.3 && git push origin v1.2.3
+#   3. Approve the run in the Actions tab ("release" environment)
+#
+# The signing/notarization secrets are *environment* secrets on "release",
+# which requires a reviewer's approval and only accepts v* tags - so no other
+# workflow, branch, or unapproved run can read them.
 
 permissions:
   contents: read
@@ -21,6 +26,9 @@ jobs:
   release:
     name: Release on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
+    # Gates every job (one approval covers the whole run) and provides the
+    # signing secrets. See the header comment.
+    environment: release
     permissions:
       contents: write # create the draft release and upload assets
     strategy:
@@ -72,7 +80,7 @@ jobs:
           test -f out/main/worker/importer.js
           test -s out/THIRD_PARTY_NOTICES.txt
 
-      # macOS signing + notarization. Repository secrets:
+      # macOS signing + notarization. Secrets on the "release" environment:
       #   MAC_CERT_P12_BASE64   base64 of the exported "Developer ID Application" .p12
       #   MAC_CERT_PASSWORD     password chosen when exporting the .p12
       #   APPLE_API_KEY_P8      contents of the App Store Connect API key (.p8)
