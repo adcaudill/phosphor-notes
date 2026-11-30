@@ -33,7 +33,7 @@
     "electron-updater": "^6.8.11",
     "minisearch": "^7.2.0",
     "rrule": "^2.8.1",
-    "sodium-native": "^5.2.0",
+    "sodium-native": "^5.2.2",
     "thesaurus": "^0.0.1",
     "yaml": "^2.9.1",
     "zod": "4.6.7"
