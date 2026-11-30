@@ -44,7 +44,7 @@
     "@codemirror/language": "^6.13.1",
     "@codemirror/lint": "^6.9.5",
     "@codemirror/state": "^6.7.6",
-    "@codemirror/view": "^6.44.0",
+    "@codemirror/view": "^6.44.2",
     "@electron-toolkit/eslint-config-prettier": "^3.0.0",
     "@electron-toolkit/eslint-config-ts": "^4.0.0",
     "@electron-toolkit/preload": "^3.0.2",
