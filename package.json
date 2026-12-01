@@ -99,7 +99,7 @@
     "unified": "^11.0.5",
     "vfile-reporter": "^8.1.1",
     "vite": "^8.4.0",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.2"
   },
   "allowScripts": {
     "esbuild@0.25.12": true,
