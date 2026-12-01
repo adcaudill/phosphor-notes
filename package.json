@@ -27,7 +27,7 @@
   },
   "dependencies": {
     "@electron-toolkit/utils": "^4.0.0",
-    "@modelcontextprotocol/sdk": "1.32.0",
+    "@modelcontextprotocol/sdk": "1.32.2",
     "chokidar": "^6.0.0",
     "chrono-node": "^2.10.3",
     "electron-updater": "^6.8.11",
