@@ -73,7 +73,7 @@ This project would not be possible without the incredible open-source libraries 
 
 Download the installer for your platform from the [Releases](https://github.com/adcaudill/phosphor-notes/releases) page:
 
-- **macOS:** `phosphor-notes-<version>-arm64.dmg` (Apple Silicon) or `-x64.dmg` (Intel). Signed and notarized.
+- **macOS:** `phosphor-notes-<version>-arm64.dmg` (Apple Silicon) or `-x64.dmg` (Intel). Signed and notarized. Requires macOS 13 or later. Or install with [Homebrew](https://brew.sh): `brew install --cask adcaudill/tap/phosphor-notes`
 - **Windows:** `phosphor-notes-<version>-setup-x64.exe` or `-setup-arm64.exe`. Not yet code-signed, so SmartScreen will warn about an unrecognized app (choose **More info → Run anyway**); see [#229](https://github.com/adcaudill/phosphor-notes/issues/229).
 - **Linux:** `.deb` or `.AppImage`, for x64 or arm64.
 
