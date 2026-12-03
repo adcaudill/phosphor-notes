@@ -65,6 +65,11 @@ dmg:
   # Gatekeeper rejects it - scripts/notarize-dmg.mts (artifactBuildCompleted,
   # below) does that and staples the ticket before anything is published.
   sign: true
+  # No sha512/size in latest-mac.yml and no .dmg.blockmap: electron-builder
+  # computes both before artifactBuildCompleted, so they'd describe the DMG
+  # before notarize-dmg.mts staples its ticket (~2 KB) and not the one that's
+  # published. The updater only downloads the zip, so neither is used.
+  writeUpdateInfo: false
 
 win:
   executableName: phosphor-notes

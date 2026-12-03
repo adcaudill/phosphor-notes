@@ -8,6 +8,9 @@
 // stapled to it. electron-builder awaits this hook before publishing the
 // artifact, so nothing unstapled is ever uploaded.
 //
+// Stapling changes the file after electron-builder has hashed it, which is why
+// electron-builder.yml sets dmg.writeUpdateInfo: false.
+//
 // Uses the same credentials electron-builder does (first match wins):
 //   APPLE_ID + APPLE_APP_SPECIFIC_PASSWORD + APPLE_TEAM_ID
 //   APPLE_API_KEY + APPLE_API_KEY_ID + APPLE_API_ISSUER
